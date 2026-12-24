@@ -1,0 +1,9 @@
+.git
+.claude
+.env
+.impeccable
+.serena
+data
+**/dist
+**/node_modules
+**/*.tsbuildinfo

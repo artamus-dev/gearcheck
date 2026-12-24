@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+.env
+*.tsbuildinfo
+.serena/
+.claude/PROGRESS.md
+.impeccable/mocks/
+.impeccable/payload.json
+.impeccable/review/

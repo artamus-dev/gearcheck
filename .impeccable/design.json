@@ -1,0 +1,894 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T05:05:56.271Z",
+  "title": "Design System: gearcheck",
+  "extensions": {
+    "colorMeta": {
+      "sign": {
+        "role": "primary",
+        "displayName": "Signage Yellow",
+        "canonical": "#ffc917",
+        "tonalRamp": [
+          "#110a00",
+          "#312400",
+          "#533f00",
+          "#7b5f02",
+          "#a27e01",
+          "#cda110",
+          "#efc554",
+          "#feedc3"
+        ]
+      },
+      "on-sign": {
+        "role": "primary",
+        "displayName": "Sign Ink",
+        "canonical": "#15181b",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#404346",
+          "#606467",
+          "#808488",
+          "#a4a8ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      },
+      "sign-hover": {
+        "role": "primary",
+        "displayName": "Bright Signage Yellow",
+        "canonical": "#ffd84f",
+        "tonalRamp": [
+          "#100b00",
+          "#302501",
+          "#504103",
+          "#776109",
+          "#9d800d",
+          "#c8a400",
+          "#e7c864",
+          "#fbeec6"
+        ]
+      },
+      "on-sign-2": {
+        "role": "primary",
+        "displayName": "Soft Sign Ink",
+        "canonical": "#3d3a22",
+        "tonalRamp": [
+          "#0d0b04",
+          "#292717",
+          "#46432e",
+          "#67644b",
+          "#87846a",
+          "#aca98d",
+          "#ceccb5",
+          "#f0efe5"
+        ]
+      },
+      "rail": {
+        "role": "primary",
+        "displayName": "Rail",
+        "canonical": "#ffc917",
+        "tonalRamp": [
+          "#110a00",
+          "#312400",
+          "#533f00",
+          "#7b5f02",
+          "#a27e01",
+          "#cda110",
+          "#efc554",
+          "#feedc3"
+        ]
+      },
+      "rail-ink": {
+        "role": "primary",
+        "displayName": "Rail Lettering",
+        "canonical": "#15181b",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#404346",
+          "#606467",
+          "#808488",
+          "#a4a8ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      },
+      "rail-hover": {
+        "role": "primary",
+        "displayName": "Rail Hover",
+        "canonical": "#f2b900",
+        "tonalRamp": [
+          "#110a00",
+          "#322401",
+          "#543f05",
+          "#7d5e00",
+          "#a37d12",
+          "#d1a00b",
+          "#f1c45a",
+          "#ffedc6"
+        ]
+      },
+      "rail-on": {
+        "role": "primary",
+        "displayName": "Active Rail Item",
+        "canonical": "#15181b",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#404346",
+          "#606467",
+          "#808488",
+          "#a4a8ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      },
+      "rail-on-ink": {
+        "role": "primary",
+        "displayName": "Active Rail Lettering",
+        "canonical": "#ffc917",
+        "tonalRamp": [
+          "#110a00",
+          "#312400",
+          "#533f00",
+          "#7b5f02",
+          "#a27e01",
+          "#cda110",
+          "#efc554",
+          "#feedc3"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#eceff0",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252727",
+          "#414343",
+          "#616465",
+          "#818484",
+          "#a5a8a9",
+          "#c9cbcc",
+          "#edefef"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "#f3f5f6",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262727",
+          "#414343",
+          "#626364",
+          "#828384",
+          "#a6a8a9",
+          "#c9cbcb",
+          "#eeeeef"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#15181b",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#404346",
+          "#606467",
+          "#808488",
+          "#a4a8ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Second Ink",
+        "canonical": "#4f585d",
+        "tonalRamp": [
+          "#090c0d",
+          "#22272a",
+          "#3c4448",
+          "#5c656a",
+          "#7b858a",
+          "#9fa9af",
+          "#c4ccd1",
+          "#ebeff1"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#d5dbde",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242729",
+          "#3f4345",
+          "#5f6467",
+          "#7f8487",
+          "#a3a9ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "#7f8a90",
+        "tonalRamp": [
+          "#080c0e",
+          "#21282b",
+          "#3b4449",
+          "#5b656b",
+          "#7a858b",
+          "#9eaab0",
+          "#c3ccd1",
+          "#ebeff1"
+        ]
+      },
+      "go": {
+        "role": "secondary",
+        "displayName": "Go Green",
+        "canonical": "#00804f",
+        "tonalRamp": [
+          "#000f06",
+          "#012f1a",
+          "#035030",
+          "#0a764a",
+          "#2f9966",
+          "#5abf8a",
+          "#92dfb2",
+          "#d7f8e4"
+        ]
+      },
+      "on-go": {
+        "role": "secondary",
+        "displayName": "Text on Go",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "rush": {
+        "role": "tertiary",
+        "displayName": "Rush Red",
+        "canonical": "#b32a12",
+        "tonalRamp": [
+          "#1e0100",
+          "#4c0800",
+          "#7c1402",
+          "#b22910",
+          "#d84f37",
+          "#fd7c63",
+          "#feb6a7",
+          "#fee9e4"
+        ]
+      },
+      "rush-well": {
+        "role": "tertiary",
+        "displayName": "Rush Well",
+        "canonical": "#ffe9e3",
+        "tonalRamp": [
+          "#100908",
+          "#2f2320",
+          "#4e3e3a",
+          "#715e59",
+          "#927e79",
+          "#b7a29d",
+          "#d7c6c2",
+          "#f4ecea"
+        ]
+      },
+      "strong": {
+        "role": "neutral",
+        "displayName": "Strong",
+        "canonical": "#15181b",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#404346",
+          "#606467",
+          "#808488",
+          "#a4a8ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      },
+      "on-strong": {
+        "role": "neutral",
+        "displayName": "Text on Strong",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#a8a8a8",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "rail-dark": {
+        "role": "primary",
+        "displayName": "Rail (dark theme)",
+        "canonical": "#0c0e10",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252728",
+          "#404345",
+          "#616366",
+          "#818386",
+          "#a5a8ab",
+          "#c8cbcd",
+          "#edeef0"
+        ]
+      },
+      "rail-ink-dark": {
+        "role": "primary",
+        "displayName": "Rail Lettering (dark theme)",
+        "canonical": "#ffc917",
+        "tonalRamp": [
+          "#110a00",
+          "#312400",
+          "#533f00",
+          "#7b5f02",
+          "#a27e01",
+          "#cda110",
+          "#efc554",
+          "#feedc3"
+        ]
+      },
+      "rail-hover-dark": {
+        "role": "primary",
+        "displayName": "Rail Hover (dark theme)",
+        "canonical": "#24282b",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#3f4346",
+          "#5f6467",
+          "#7f8488",
+          "#a3a8ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      },
+      "rail-on-dark": {
+        "role": "primary",
+        "displayName": "Active Rail Item (dark theme)",
+        "canonical": "#ffc917",
+        "tonalRamp": [
+          "#110a00",
+          "#312400",
+          "#533f00",
+          "#7b5f02",
+          "#a27e01",
+          "#cda110",
+          "#efc554",
+          "#feedc3"
+        ]
+      },
+      "rail-on-ink-dark": {
+        "role": "primary",
+        "displayName": "Active Rail Lettering (dark theme)",
+        "canonical": "#15181b",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#404346",
+          "#606467",
+          "#808488",
+          "#a4a8ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Ground (dark theme)",
+        "canonical": "#15181b",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#404346",
+          "#606467",
+          "#808488",
+          "#a4a8ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      },
+      "sheet-dark": {
+        "role": "neutral",
+        "displayName": "Sheet (dark theme)",
+        "canonical": "#20262a",
+        "tonalRamp": [
+          "#090b0d",
+          "#23272a",
+          "#3d4347",
+          "#5d6469",
+          "#7d8489",
+          "#a1a9ae",
+          "#c5cbd0",
+          "#eceff1"
+        ]
+      },
+      "well-dark": {
+        "role": "neutral",
+        "displayName": "Well (dark theme)",
+        "canonical": "#2a3136",
+        "tonalRamp": [
+          "#090c0d",
+          "#22272b",
+          "#3d4348",
+          "#5d646a",
+          "#7c848a",
+          "#a0a9af",
+          "#c5ccd1",
+          "#eceff1"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark theme)",
+        "canonical": "#f1f3f4",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262727",
+          "#414343",
+          "#626364",
+          "#828384",
+          "#a6a8a9",
+          "#c9cbcb",
+          "#eeeeef"
+        ]
+      },
+      "ink-2-dark": {
+        "role": "neutral",
+        "displayName": "Second Ink (dark theme)",
+        "canonical": "#adb7bc",
+        "tonalRamp": [
+          "#090c0d",
+          "#22272a",
+          "#3c4447",
+          "#5c6569",
+          "#7b858a",
+          "#a0a9ae",
+          "#c4ccd0",
+          "#ebeff1"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "Line (dark theme)",
+        "canonical": "#394248",
+        "tonalRamp": [
+          "#080c0e",
+          "#22272b",
+          "#3c4449",
+          "#5b656b",
+          "#7b858c",
+          "#9fa9b1",
+          "#c3ccd2",
+          "#ebeff2"
+        ]
+      },
+      "edge-dark": {
+        "role": "neutral",
+        "displayName": "Edge (dark theme)",
+        "canonical": "#808c93",
+        "tonalRamp": [
+          "#080c0e",
+          "#21282c",
+          "#3a444a",
+          "#5a656c",
+          "#79858c",
+          "#9daab1",
+          "#c2ccd2",
+          "#ebeff2"
+        ]
+      },
+      "go-dark": {
+        "role": "secondary",
+        "displayName": "Go Green (dark theme)",
+        "canonical": "#3fbe88",
+        "tonalRamp": [
+          "#000f07",
+          "#012f1d",
+          "#054f34",
+          "#0d764f",
+          "#129b69",
+          "#44c28c",
+          "#86e1b4",
+          "#d3f9e4"
+        ]
+      },
+      "on-go-dark": {
+        "role": "secondary",
+        "displayName": "Text on Go (dark theme)",
+        "canonical": "#0b1d15",
+        "tonalRamp": [
+          "#060d0a",
+          "#1d2a24",
+          "#36473e",
+          "#55695f",
+          "#74897e",
+          "#98aea3",
+          "#bed0c6",
+          "#e9f1ec"
+        ]
+      },
+      "rush-dark": {
+        "role": "tertiary",
+        "displayName": "Rush Red (dark theme)",
+        "canonical": "#ff9a83",
+        "tonalRamp": [
+          "#1e0100",
+          "#481004",
+          "#732414",
+          "#9e432f",
+          "#c3644f",
+          "#ec8972",
+          "#fdb7a6",
+          "#ffe9e4"
+        ]
+      },
+      "rush-well-dark": {
+        "role": "tertiary",
+        "displayName": "Rush Well (dark theme)",
+        "canonical": "#452019",
+        "tonalRamp": [
+          "#150705",
+          "#381f1a",
+          "#5b3830",
+          "#81574e",
+          "#a3776d",
+          "#ca9b91",
+          "#e8c0b8",
+          "#fceae6"
+        ]
+      },
+      "strong-dark": {
+        "role": "neutral",
+        "displayName": "Strong (dark theme)",
+        "canonical": "#f1f3f4",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262727",
+          "#414343",
+          "#626364",
+          "#828384",
+          "#a6a8a9",
+          "#c9cbcb",
+          "#eeeeef"
+        ]
+      },
+      "on-strong-dark": {
+        "role": "neutral",
+        "displayName": "Text on Strong (dark theme)",
+        "canonical": "#15181b",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242729",
+          "#404346",
+          "#606467",
+          "#808488",
+          "#a4a8ac",
+          "#c7cbce",
+          "#edeff0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Total spent on the overview."
+      },
+      "display-phone": {
+        "displayName": "Display (phone)",
+        "purpose": "Total spent on phones."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles."
+      },
+      "title-lg": {
+        "displayName": "Large Title",
+        "purpose": "Trip name on a tag, drawer title, wizard question."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings."
+      },
+      "title-sm": {
+        "displayName": "Small Title",
+        "purpose": "Trip names in the list and the gap heading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Interface text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels and segments."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Reasons, hints and counts."
+      },
+      "code-display": {
+        "displayName": "Code Display",
+        "purpose": "Large place codes on bag tags."
+      },
+      "code-plate": {
+        "displayName": "Code Plate",
+        "purpose": "Codes in the place list."
+      },
+      "code-plate-phone": {
+        "displayName": "Code Plate (phone)",
+        "purpose": "Codes in the place list on phones."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Product name on the rail."
+      },
+      "tab-label": {
+        "displayName": "Tab Label",
+        "purpose": "Phone navigation labels."
+      },
+      "code-route": {
+        "displayName": "Code Route",
+        "purpose": "Stops in the route strip."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Place code chips."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating",
+        "value": "0 8px 24px rgb(0 0 0 / 0.28)",
+        "purpose": "Move bar and notice toast."
+      },
+      {
+        "name": "bottom-bar",
+        "value": "0 -4px 16px rgb(0 0 0 / 0.16)",
+        "purpose": "Navigation bar on phones."
+      }
+    ],
+    "motion": [
+      {
+        "name": "out",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Easing for all state changes."
+      },
+      {
+        "name": "hover",
+        "value": "150ms",
+        "purpose": "Hover fills."
+      },
+      {
+        "name": "arrive",
+        "value": "220ms",
+        "purpose": "Drawer entrance."
+      },
+      {
+        "name": "progress",
+        "value": "240ms",
+        "purpose": "Spending bars and route stops."
+      },
+      {
+        "name": "packed",
+        "value": "280ms",
+        "purpose": "Green filling a packed header, with its content shifting up 7px."
+      },
+      {
+        "name": "wait",
+        "value": "1.2s ease-in-out infinite alternate",
+        "purpose": "Skeleton loading."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "one-column",
+        "value": "1180px"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action.",
+      "html": "<button class=\"ds-btn\">Show gear</button>",
+      "css": ".ds-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.625rem; padding: 0.25rem 1rem; border: 1px solid var(--edge); border-radius: 6px; background: var(--sheet); color: var(--ink); font-family: 'Radio Canada', system-ui, sans-serif; font-size: 1rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color 150ms var(--out); } .ds-btn:hover { background: var(--well); border-color: var(--ink); } .ds-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-btn:active { background: var(--line); } .ds-btn:disabled { opacity: 0.6; cursor: progress; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on a page or form.",
+      "html": "<button class=\"ds-btn-primary\">Add gear</button>",
+      "css": ".ds-btn-primary { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.625rem; padding: 0.25rem 1rem; border: 1px solid var(--strong); border-radius: 6px; background: var(--strong); color: var(--on-strong); font-family: 'Radio Canada', system-ui, sans-serif; font-size: 1rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color 150ms var(--out); } .ds-btn-primary:hover { background: color-mix(in oklab, var(--strong) 84%, var(--sheet)); } .ds-btn-primary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.6; cursor: progress; }"
+    },
+    {
+      "name": "Sign Button",
+      "kind": "button",
+      "refersTo": "button-sign",
+      "description": "The action on the move bar.",
+      "html": "<button class=\"ds-btn-sign\">Move</button>",
+      "css": ".ds-btn-sign { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.625rem; padding: 0.25rem 1rem; border: 1px solid var(--sign); border-radius: 6px; background: var(--sign); color: var(--on-sign); font-family: 'Radio Canada', system-ui, sans-serif; font-size: 1rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color 150ms var(--out); } .ds-btn-sign:hover { background: #ffd84f; } .ds-btn-sign:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-btn-sign:disabled { opacity: 0.6; cursor: progress; }"
+    },
+    {
+      "name": "Armed Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Second press of a destructive action.",
+      "html": "<button class=\"ds-btn-danger\">Delete for good</button>",
+      "css": ".ds-btn-danger { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.625rem; padding: 0.25rem 1rem; border: 1px solid var(--rush); border-radius: 6px; background: var(--rush-well); color: var(--rush); font-family: 'Radio Canada', system-ui, sans-serif; font-size: 1rem; font-weight: 600; line-height: 1.25; cursor: pointer; transition: background-color 150ms var(--out); } .ds-btn-danger:hover { background: var(--rush-well); } .ds-btn-danger:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-btn-danger:disabled { opacity: 0.6; cursor: progress; }"
+    },
+    {
+      "name": "Place Code",
+      "kind": "chip",
+      "refersTo": "place-code",
+      "description": "Where an item lives, or a dashed mark when unknown.",
+      "html": "<span class=\"ds-places\"><span class=\"ds-place\"><span class=\"ds-code\">ABC</span>Place name</span><span class=\"ds-place\"><span class=\"ds-code ds-code-none\" aria-hidden=\"true\">?</span>No place yet</span></span>",
+      "css": ".ds-places { display: inline-flex; gap: 1.5rem; } .ds-place { display: inline-flex; align-items: center; gap: 0.5625rem; color: var(--ink); font-family: 'Radio Canada', system-ui, sans-serif; font-size: 1rem; line-height: 1.5; } .ds-code { box-sizing: border-box; min-width: calc(3ch + 1rem + 2px); padding: 0.0625rem 0.5rem; border: 1px solid var(--sign); border-radius: 4px; background: var(--sign); color: var(--on-sign); font-family: var(--code); font-weight: 700; text-align: center; } .ds-code-none { border: 1px dashed var(--rush); background: none; color: var(--rush); }"
+    },
+    {
+      "name": "Place Plate",
+      "kind": "chip",
+      "refersTo": "place-plate",
+      "description": "Sign-size code in the place list.",
+      "html": "<span class=\"ds-plate\">ABC</span> <span class=\"ds-plate ds-plate-none\" aria-hidden=\"true\">?</span>",
+      "css": ".ds-plate { display: inline-block; box-sizing: border-box; padding: 0.125rem 0.625rem 0.125rem 0.5rem; border: 2px solid var(--sign); border-radius: 8px; background: var(--sign); color: var(--on-sign); font-family: var(--code); font-size: 2.25rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; } .ds-plate-none { min-width: calc(3ch * 0.96 + 1.125rem + 4px); border: 2px dashed var(--rush); background: none; color: var(--rush); text-align: center; }"
+    },
+    {
+      "name": "Route Strip",
+      "kind": "custom",
+      "refersTo": "route-stop",
+      "description": "Stops on a packing route, with items left or a check.",
+      "html": "<nav class=\"ds-route\" aria-label=\"Places to visit\"><a class=\"ds-stop ds-stop-done\" href=\"#\">ABC<svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" role=\"img\" aria-label=\"packed\"><path d=\"M4 13l5 5L20 7\"/></svg></a><i class=\"ds-link\"></i><a class=\"ds-stop\" href=\"#\">XYZ<span class=\"ds-left\">4</span></a><i class=\"ds-link\"></i><a class=\"ds-stop ds-stop-unknown\" href=\"#\">?<span class=\"ds-left\">2</span></a></nav>",
+      "css": ".ds-route { display: flex; align-items: center; padding: 0.25rem; } .ds-link { width: 1.25rem; height: 3px; background: var(--strong); } .ds-stop { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.75rem; border-radius: 6px; background: var(--sign); color: var(--on-sign); font-family: var(--code); font-size: 1.125rem; font-weight: 700; text-decoration: none; transition: background-color 240ms var(--out); } .ds-stop:hover { text-decoration: underline; } .ds-stop-unknown { outline: 1px dashed var(--rush); outline-offset: -1px; background: var(--sheet); color: var(--rush); } .ds-stop:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-stop-done { background: var(--go); color: var(--on-go); } .ds-left { font-family: 'Radio Canada', system-ui, sans-serif; font-weight: 400; }"
+    },
+    {
+      "name": "Bag Tag",
+      "kind": "card",
+      "refersTo": "tag",
+      "description": "Green-edged container for a trip or a stop.",
+      "html": "<section class=\"ds-tag\"><header class=\"ds-tag-row\"><span class=\"ds-big\">ABC</span><h2 class=\"ds-tag-title\">Place name</h2><strong>2 of 5</strong></header><a class=\"ds-tag-action\" href=\"#\"><span>Continue packing</span><span>2 of 5</span></a></section>",
+      "css": ".ds-tag { max-width: 440px; padding: 14px 0; border-radius: 16px; background: var(--go); color: var(--ink); overflow: hidden; font-family: 'Radio Canada', system-ui, sans-serif; } .ds-tag-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: 0.5rem 1.5rem; background: var(--sheet); } .ds-big { font-family: var(--code); font-size: 2.9375rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.04em; } .ds-tag-title { margin: 0; font-size: 1.1875rem; line-height: 1.2; letter-spacing: -0.015em; } .ds-tag-action { display: flex; align-items: center; justify-content: space-between; min-height: 3.5rem; padding: 0 1.5rem; background: var(--strong); color: var(--on-strong); font-size: 1.0625rem; font-weight: 600; text-decoration: none; } .ds-tag-action:hover { background: color-mix(in oklab, var(--strong) 84%, var(--sheet)); } .ds-tag-action:focus-visible { outline: 3px solid var(--sign); outline-offset: -5px; }"
+    },
+    {
+      "name": "Notice Toast",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "Floating result message, with Undo after a removal. Fixed at the bottom right in the app.",
+      "html": "<div class=\"ds-notice\" role=\"status\"><p class=\"ds-notice-text\">Took the item off the list. <button class=\"ds-link-btn\">Undo</button></p><button class=\"ds-dismiss\" aria-label=\"Dismiss\"><svg viewBox=\"0 0 16 16\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"m3 3 10 10m0-10L3 13\"/></svg></button></div>",
+      "css": ".ds-notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.875rem; box-sizing: border-box; width: max-content; max-width: min(32rem, 100%); padding: 0.875rem 1rem; border-radius: 8px; background: var(--sign); color: var(--on-sign); box-shadow: 0 8px 24px rgb(0 0 0 / 0.28); font-family: 'Radio Canada', system-ui, sans-serif; font-size: 1rem; line-height: 1.5; } .ds-notice-text { margin: 0; padding: 0.5rem 0; } .ds-link-btn { padding: 0.25rem; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; } .ds-dismiss { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 6px; background: none; color: inherit; cursor: pointer; } .ds-dismiss:hover { outline: 1px solid; } .ds-link-btn:focus-visible { outline: 3px solid var(--on-sign); outline-offset: 2px; } .ds-dismiss:focus-visible { outline: 3px solid var(--on-sign); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field with help below.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Name</span><input class=\"ds-input\" placeholder=\"Place name\"></label>",
+      "css": ".ds-field { display: block; color: var(--ink); font-family: 'Radio Canada', system-ui, sans-serif; } .ds-label { display: block; margin-bottom: 0.25rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.5; } .ds-input { box-sizing: border-box; width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--edge); border-radius: 6px; background: var(--sheet); color: inherit; caret-color: var(--go); font-family: 'Radio Canada', system-ui, sans-serif; font-size: 1rem; } .ds-input::placeholder { color: var(--ink-2); opacity: 1; } .ds-input:hover { border-color: var(--ink); } .ds-input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }"
+    },
+    {
+      "name": "Option",
+      "kind": "input",
+      "refersTo": "option",
+      "description": "Full-row choice in the trip wizard.",
+      "html": "<label class=\"ds-option\"><input type=\"checkbox\" checked><strong>Wildlife</strong></label>",
+      "css": ".ds-option { display: flex; align-items: center; gap: 0.75rem; box-sizing: border-box; min-height: 3.25rem; padding: 0.625rem 0.875rem; border: 1px solid var(--edge); border-radius: 6px; color: var(--ink); cursor: pointer; transition: background-color 150ms var(--out); font-family: 'Radio Canada', system-ui, sans-serif; } .ds-option input { width: 1.25rem; height: 1.25rem; margin: 0; } .ds-option:hover { background: var(--well); } .ds-option:has(:checked) { border-color: var(--sign); background: var(--sign); color: var(--on-sign); accent-color: #15181b; } .ds-option:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; } .ds-option input:focus-visible { outline: none; }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Main sections with counts; the active one is inverted.",
+      "html": "<nav class=\"ds-rail\" aria-label=\"Main\"><a class=\"ds-nav ds-nav-on\" href=\"#\" aria-current=\"page\">Overview</a><a class=\"ds-nav\" href=\"#\">Places<span class=\"ds-total\">6</span></a></nav>",
+      "css": ".ds-rail { display: grid; gap: 0.25rem; box-sizing: border-box; width: 220px; padding: 1rem; background: var(--rail); color: var(--rail-ink); } .ds-nav { display: flex; align-items: center; min-height: 2.875rem; padding: 0 0.75rem; border-radius: 6px; color: inherit; font-family: 'Radio Canada', system-ui, sans-serif; font-size: 1.0625rem; font-weight: 600; text-decoration: none; transition: background-color 150ms var(--out); } .ds-nav:hover { background: var(--rail-hover); } .ds-nav:focus-visible { outline: 3px solid var(--rail-ink); outline-offset: 2px; } .ds-nav-on, .ds-nav-on:hover { background: var(--rail-on); color: var(--rail-on-ink); } .ds-total { margin-left: auto; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Airport Sign",
+    "overview": "gearcheck borrows its language from airport wayfinding and checked-bag tags. Every storage place has a three-character code, so a packing list reads as a route through the house. The code is the one thing to look for: on a chip in a list, on a plate in Places, on a stop in the route strip, and at full size on a bag tag.\n\nThe world is flat, bright and practical. A signage-yellow rail stands beside a pale cool ground, white sheets hold the work, and near-black ink carries the words. In dark theme the sign reverses: the rail goes near-black and its lettering lights up yellow. Place code chips and plates stay yellow in both.\n\nIt is a tool used at a desk and standing at a cabinet with a phone. The system therefore favors large targets, plain words beside every icon that carries meaning, and color that reports a state. It refuses the dashboard of stat cards and a donut chart: spending is one large figure above bars drawn to scale.",
+    "keyCharacteristics": [
+      "Yellow signage rail on a cool ground, reversed in dark theme",
+      "Uniform monospace place codes, and one humanist sans for everything else",
+      "Green for packed, red for missing or wrong",
+      "Flat surfaces separated by tone and hairlines",
+      "Bag tags with thick green edges as the signature container"
+    ],
+    "rules": [
+      {
+        "name": "The Lit Sign Rule",
+        "body": "Yellow marks where you are, what you chose or where to go. It is a fill under sign ink, or lit lettering on a dark block such as the reversed rail.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Means Missing Rule",
+        "body": "Red appears only when something is missing, broken or about to be destroyed. It never decorates and never marks a category.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reversed Sign Rule",
+        "body": "Dark theme reverses the rail and lifts green and red to lighter tones. Signage yellow and its ink do not change.",
+        "section": "colors"
+      },
+      {
+        "name": "The Codes Only Rule",
+        "body": "Overpass Mono sets place codes, the question mark that stands in for a missing one, and the field where a code is typed. Native select menus are the exception: they list code and name together in Radio Canada. Counts, prices, dates and serial numbers stay in Radio Canada.",
+        "section": "typography"
+      },
+      {
+        "name": "The Steady Figures Rule",
+        "body": "Numbers that line up or change in place use tabular figures from Radio Canada, not the monospace face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Floating Only Rule",
+        "body": "A shadow means content is scrolling underneath. Anything resting on the page is flat.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do show the place code wherever a list or table says where an item lives.",
+      "Do set place codes in Overpass Mono 700 (native select menus excepted) and keep it at exactly three characters.",
+      "Do keep signage yellow (#ffc917) under sign ink (#15181b) in both themes.",
+      "Do show an unknown place as a dashed red question mark on chips, plates and route stops, with \"No place yet\" in visible or hidden text.",
+      "Do offer Undo in the notice when an item is taken off a packing list.",
+      "Do pair packed green with a word, a check or a count.",
+      "Do route every amount through the shared money component so that hiding amounts covers it.",
+      "Do define a light and a dark value for each new theme color."
+    ],
+    "donts": [
+      "Don't use Overpass Mono for prices, counts, dates or headings.",
+      "Don't use rush red for decoration, categories or emphasis.",
+      "Don't set yellow text on a sheet or on the light ground.",
+      "Don't add shadows to sheets, tags or anything else that rests on the page.",
+      "Don't replace the total and its bars with a row of stat cards or a donut chart.",
+      "Don't give spending bars a color per category.",
+      "Don't hide a navigation label behind its icon on phones."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "fcde54339fa637a53373aa1d0674451843b36c1280850c6d9f3052443aa65aef"
+  }
+}
