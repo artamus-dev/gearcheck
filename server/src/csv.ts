@@ -1,4 +1,5 @@
 import { parse } from 'csv-parse/sync';
+import { CATEGORIES, categoryKey } from './lists.js';
 import { GearInput } from './schemas.js';
 
 const REQUIRED = ['name', 'category', 'purchase_price'];
@@ -45,7 +46,8 @@ export interface CsvResult {
   errors: { line: number; message: string }[];
 }
 
-export function readGearCsv(csv: string): CsvResult {
+/** `own` lists the owner's categories. Others are refused, so a typing mistake does not become one. */
+export function readGearCsv(csv: string, own: string[] = []): CsvResult {
   let records: { record: Record<string, string>; info: { lines: number } }[];
   try {
     records = parse(csv, {
@@ -67,10 +69,18 @@ export function readGearCsv(csv: string): CsvResult {
   const result: CsvResult = { rows: [], errors: [] };
   for (const { record, info } of records) {
     const price = record.purchase_price.replace(/[₱,\s]/g, '');
+    const category = categoryKey(record.category, own);
+    if (category && !CATEGORIES.has(category) && !own.includes(category)) {
+      result.errors.push({
+        line: info.lines,
+        message: `"${category}" is not one of your categories. Add it to an item first.`,
+      });
+      continue;
+    }
     const parsed = GearInput.safeParse({
       name: record.name,
       brand: record.brand ?? '',
-      category: record.category.toLowerCase(),
+      category,
       priceCentavos: price ? Math.round(Number(price) * 100) : null,
       purchaseDate: record.purchase_date || null,
       serialNumber: record.serial_number ?? '',

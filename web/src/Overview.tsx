@@ -1,10 +1,45 @@
 import { ArrowRightIcon, PlusIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { useGear, usePlaces, useTrips, type Gear, type Place, type Trip } from './api.ts';
-import { CATEGORY, count, isOver, longDate, shortDate, sum, weatherText } from './format.ts';
+import { hasShutter } from '../../server/src/kit.ts';
+import { CATEGORIES, categoryLabel, inUse, isOwned, needsPlace } from '../../server/src/lists.ts';
+import { isOut, lastKnownByItem } from '../../server/src/movements.ts';
+import {
+  useGear,
+  useMovements,
+  usePlaces,
+  useReadings,
+  useTrips,
+  type Gear,
+  type Place,
+  type Trip,
+} from './api.ts';
+import {
+  age,
+  count,
+  isOver,
+  longDate,
+  number,
+  pesos,
+  shortDate,
+  sum,
+  weatherText,
+} from './format.ts';
 import { groupByPlace } from './places.ts';
-import { HideAmounts, ImportCsv, Loading, Money, PageHead, PlaceTag, Problem } from './ui.tsx';
+import {
+  HideAmounts,
+  ImportCsv,
+  Loading,
+  Money,
+  PageHead,
+  PlaceShares,
+  PlaceTag,
+  Plate,
+  Problem,
+  Stored,
+  ThemeButton,
+  useShared,
+} from './ui.tsx';
 
 export function Overview() {
   const gear = useGear();
@@ -20,11 +55,19 @@ export function Overview() {
     if (!gear.data || !places.data || !trips.data) return <Loading />;
     if (!gear.data.length) return <FirstRun />;
     const next = trips.data.find((t) => !isOver(t));
-    const lost = gear.data.filter((g) => g.placeId === null).length;
+    const lost = gear.data.filter(needsPlace).length;
     return (
       <div className="overview">
         <Spend gear={gear.data} />
         {next ? <NextTrip trip={next} gear={gear.data} places={places.data} /> : <NoTrip />}
+        <section className="sheet where" aria-labelledby="where">
+          <div className="sheet-head">
+            <h2 id="where">Where it is</h2>
+            <Link to="/places">All places</Link>
+          </div>
+          <PlaceShares gear={gear.data} places={places.data} />
+        </section>
+        <NotBack trips={trips.data} gear={gear.data.filter(isOwned)} />
         {lost > 0 && (
           <p className="nudge">
             <PlaceTag place={undefined} compact />
@@ -37,7 +80,8 @@ export function Overview() {
             </Link>
           </p>
         )}
-        <Latest gear={gear.data} places={places.data} />
+        <Latest gear={gear.data.filter(inUse)} places={places.data} />
+        <Cameras cameras={gear.data.filter((g) => g.category === 'camera' && isOwned(g))} />
       </div>
     );
   };
@@ -45,6 +89,7 @@ export function Overview() {
   return (
     <>
       <PageHead title="Overview">
+        <ThemeButton className="button phone-only" />
         <HideAmounts />
         <ImportCsv />
         <Link className="button primary" to="/gear?edit=new">
@@ -63,10 +108,25 @@ const VIEWS = {
   year: { label: 'Year', key: (g: Gear) => g.purchaseDate?.slice(0, 4) ?? 'No date' },
 };
 
+/** Totals per built-in category, in a fixed order. The owner's own categories count as Other. */
+const byCategory = (gear: Gear[]) =>
+  [...CATEGORIES.keys()]
+    .map((key) => ({
+      key,
+      total: sum(gear.filter((g) => (CATEGORIES.has(g.category) ? g.category : 'other') === key)),
+    }))
+    .filter((c) => c.total > 0);
+
 function Spend({ gear }: { gear: Gear[] }) {
   const [view, setView] = useState<keyof typeof VIEWS>('category');
+  const { hidden } = useShared();
   const groups = Object.entries(Object.groupBy(gear, VIEWS[view].key))
-    .map(([key, items]) => ({ key, total: sum(items!), items: items!.length }))
+    .map(([key, items]) => ({
+      key,
+      total: sum(items!),
+      items: items!.length,
+      parts: view === 'year' ? byCategory(items!) : [],
+    }))
     .sort((a, b) =>
       view === 'year'
         ? b.key.localeCompare(a.key)
@@ -80,12 +140,14 @@ function Spend({ gear }: { gear: Gear[] }) {
       key: '',
       total: rest.reduce((t, g) => t + g.total, 0),
       items: rest.reduce((t, g) => t + g.items, 0),
+      parts: [],
     });
   const most = Math.max(...shown.map((g) => g.total), 1);
   const first = gear
     .map((g) => g.purchaseDate)
     .filter((d) => d !== null)
     .sort()[0];
+  const retired = gear.filter((g) => !isOwned(g)).length;
   const unpriced = gear.filter((g) => g.priceCentavos === null).length;
 
   return (
@@ -112,19 +174,42 @@ function Spend({ gear }: { gear: Gear[] }) {
         {count(gear.length, 'item')}
         {first && ` since ${longDate(first).split(' ').slice(2).join(' ')}`}
         {unpriced > 0 && `, ${unpriced} without a price`}
+        {retired > 0 && (
+          <>
+            , <Link to="/gear?show=retired">{retired} retired</Link>
+          </>
+        )}
       </p>
+      {view === 'year' && (
+        <ul className="legend" aria-label="Colors">
+          {byCategory(gear).map((c) => (
+            <li key={c.key} data-category={c.key}>
+              <i aria-hidden="true" />
+              {categoryLabel(c.key)}
+            </li>
+          ))}
+        </ul>
+      )}
       <ul className="bars">
-        {shown.map(({ key, total, items }) => {
-          const label = !key
-            ? 'All others'
-            : view === 'category'
-              ? CATEGORY[key as Gear['category']]
-              : key;
+        {shown.map(({ key, total, items, parts }) => {
+          const label = !key ? 'All others' : view === 'category' ? categoryLabel(key) : key;
           const row = (
             <>
               <span className="bar-label">{label}</span>
               <span className="bar" aria-hidden="true">
-                <i style={{ inlineSize: `${(total / most) * 100}%` }} />
+                <i
+                  className={parts.length ? 'stack' : undefined}
+                  style={{ inlineSize: `${(total / most) * 100}%` }}
+                >
+                  {parts.map((c) => (
+                    <i
+                      key={c.key}
+                      data-category={c.key}
+                      style={{ flexGrow: c.total }}
+                      title={`${categoryLabel(c.key)}${hidden ? '' : ` ${pesos(c.total)}`}`}
+                    />
+                  ))}
+                </i>
               </span>
               <span className="bar-items">{count(items, 'item')}</span>
               <span className="bar-total">
@@ -135,15 +220,46 @@ function Spend({ gear }: { gear: Gear[] }) {
           return (
             <li key={key}>
               {key && key !== 'No date' ? (
-                <Link to={`/gear?${view}=${encodeURIComponent(key)}`}>{row}</Link>
+                <Link to={`/gear?${view}=${encodeURIComponent(key)}&show=all`}>{row}</Link>
               ) : (
                 <div>{row}</div>
+              )}
+              {parts.length > 0 && (
+                <ul className="sr">
+                  {parts.map((c) => (
+                    <li key={c.key}>
+                      {categoryLabel(c.key)} <Money centavos={c.total} />
+                    </li>
+                  ))}
+                </ul>
               )}
             </li>
           );
         })}
       </ul>
     </section>
+  );
+}
+
+/** Gear that left for a trip which is over, and that nobody has marked as back. */
+function NotBack({ trips, gear }: { trips: Trip[]; gear: Gear[] }) {
+  const out = [...lastKnownByItem(useMovements().data ?? []).values()].filter((m) => {
+    const trip = trips.find((t) => t.id === m.tripId);
+    return isOut(m) && gear.some((g) => g.id === m.gearId) && (!trip || isOver(trip));
+  });
+  if (!out.length) return null;
+  const names = new Set(out.map((m) => m.tripId));
+  const one = names.size === 1 && trips.some((t) => t.id === out[0].tripId);
+  return (
+    <p className="nudge plain">
+      <span>
+        {count(out.length, 'item is', 'items are')} not marked as back from{' '}
+        {names.size === 1 ? out[0].trip : 'your trips'}.
+      </span>
+      <Link className="button" to={one ? `/trips/${out[0].tripId}` : '/gear?place=out&show=all'}>
+        Check them in
+      </Link>
+    </p>
   );
 }
 
@@ -162,7 +278,7 @@ function NextTrip({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pl
       <ul>
         {stops.slice(0, 3).map(({ place, items }) => (
           <li key={place?.id ?? 0}>
-            <span className={place ? 'big-code' : 'big-code none'}>{place?.code ?? '?'}</span>
+            <Plate place={place} />
             <span className="quiet">{place?.name ?? 'No place yet'}</span>
             <strong>
               {items.filter((i) => i.packed).length} of {items.length}
@@ -222,13 +338,13 @@ function Latest({ gear, places }: { gear: Gear[]; places: Place[] }) {
                   {g.name}
                 </Link>
                 <span className="narrow">
-                  <PlaceTag place={places.find((p) => p.id === g.placeId)} />
+                  <Stored item={g} gear={gear} places={places} />
                 </span>
               </td>
               <td className="wide">{g.brand}</td>
               <td className="wide">{g.purchaseDate ? shortDate(g.purchaseDate) : 'No date'}</td>
               <td className="wide">
-                <PlaceTag place={places.find((p) => p.id === g.placeId)} />
+                <Stored item={g} gear={gear} places={places} />
               </td>
               <td className="number">
                 <Money centavos={g.priceCentavos} />
@@ -237,6 +353,35 @@ function Latest({ gear, places }: { gear: Gear[]; places: Place[] }) {
           ))}
         </tbody>
       </table>
+    </section>
+  );
+}
+
+function Cameras({ cameras }: { cameras: Gear[] }) {
+  const readings = useReadings().data;
+  if (!cameras.length) return null;
+  return (
+    <section className="sheet camera-list" aria-labelledby="cameras">
+      <div className="sheet-head">
+        <h2 id="cameras">Cameras</h2>
+        <Link to="/cameras">Ages and shutter counts</Link>
+      </div>
+      <ul>
+        {cameras.map((g) => {
+          const last = readings?.find((r) => r.gearId === g.id);
+          return (
+            <li key={g.id}>
+              <strong>{g.name}</strong>
+              <span>{g.purchaseDate ? `${age(g.purchaseDate)} old` : 'No purchase date'}</span>
+              {hasShutter(g) && readings && (
+                <span className="quiet">
+                  {last ? `${number(last.count)} shots` : 'No shutter count yet'}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

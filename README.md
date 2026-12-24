@@ -6,8 +6,24 @@ See every camera, lens and accessory you own, what it cost and where it is store
 drawn only from that gear, grouped by the place you fetch it from.
 
 - **Overview:** total spend by category, brand and year, the next trip, and gear without a place.
-- **Gear:** search, filter, sort, edit, import a CSV, and move many items to a place at once.
-- **Places:** each storage spot has a three-letter code, such as `DRY` for the dry cabinet.
+- **Gear:** search, filter, sort, edit, import a CSV, and move many items to a place at once. Add your own brands and
+  categories from the lists in the edit form.
+- **Hide or retire:** hide what you own but do not look for, such as a cabinet or a bag. It leaves the gear list and needs
+  no place, and trips can still use it. Retire what you sold, lost or broke. It leaves its place, the cameras page and
+  upcoming trips. Both still count in what you spent. The **Status** filter shows them again.
+- **Cameras:** age, price, condition and what is stored with each camera. Type in the shutter count now and then to see
+  shots a month, and how far the shutter is through its rating.
+- **Stored with a camera:** a card, battery or one lens can live with a camera instead of in a place of its own. It moves
+  when the camera moves. A camera that already has a lens cannot take another.
+- **Last known location:** open an item to see where it was last, and every move before that. The app logs changes of
+  place, packing for a trip and coming back. **I just saw it there** confirms an item is still in its place. After a trip,
+  mark items as back: what stays on that list is what to look for.
+- **Places:** each storage spot has a three-letter code, such as `DRY` for the dry cabinet, and a color.
+- **Charging cables:** set the kind of cable an item needs, such as USB-C. A packing list then shows which cables to
+  bring and what each one charges, with the model's advice on how many.
+- **Wishlist:** gear you want, with a price and a target date. It works out what to put aside each month so the money is
+  there before the target month starts. Log what you save; a missed month raises the next ones. **I bought it** moves the
+  item to your gear.
 - **Trips:** four questions (activity, date and region, weather, load) make a packing list. Tick items off as you pack.
 
 ## Run it
@@ -55,8 +71,11 @@ Importing the same file twice adds nothing.
 ## Packing lists
 
 Lists come from any OpenAI-compatible Chat Completions endpoint, set in `.env`. The default is Vultr Serverless
-Inference with `glm-5.3-flash`. It receives your trip answers and each item's name, brand, category, condition (when
-fair or poor) and notes. It does not receive prices, dates, serial numbers or places.
+Inference with `deepseek-v4.1-flash-1214:free`. It receives your trip answers and each item's name, brand, category, condition (when
+fair or poor), notes and charging cable. It does not receive prices, dates, serial numbers or places.
+
+When your gear changes, an upcoming trip's list is updated the next time you open it. It keeps what you packed, added or
+took off. Once you have started packing it asks first. Changes to prices, places and shutter counts do not count.
 
 Suggestions that are not in the inventory are dropped. If the model is not set up or fails, built-in rules make the
 list. Either way the app checks that lenses fit the cameras on the list and that a card and spare battery are there.

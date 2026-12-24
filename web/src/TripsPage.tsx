@@ -22,25 +22,27 @@ export function TripsPage() {
       ) : !trips.data ? (
         <Loading rows={3} />
       ) : (
-        <>
-          {ahead.length ? (
-            <TripList trips={ahead} />
-          ) : (
-            <div className="sheet empty-state">
-              <h2>No trip coming up</h2>
-              <p>
-                Four short questions turn your next outing into a packing list from the gear you
-                own.
-              </p>
-            </div>
-          )}
+        <div className={past.length ? 'trips split' : 'trips'}>
+          <div>
+            {ahead.length ? (
+              <TripList trips={ahead} />
+            ) : (
+              <div className="sheet empty-state">
+                <h2>No trip coming up</h2>
+                <p>
+                  Four short questions turn your next outing into a packing list from the gear you
+                  own.
+                </p>
+              </div>
+            )}
+          </div>
           {past.length > 0 && (
-            <>
+            <div>
               <h2 className="section">Past trips</h2>
               <TripList trips={past} />
-            </>
+            </div>
           )}
-        </>
+        </div>
       )}
     </>
   );

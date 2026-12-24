@@ -1,5 +1,8 @@
 import type { Gear, Place, Trip } from './api.ts';
 
+/** Stands in for the place of hidden gear that has none, such as the cabinet itself. */
+export const NOT_NEEDED: Place = { id: 0, code: '---', name: 'No place needed', color: 'grey' };
+
 export type Stop = { place: Place | undefined; items: (Trip['items'][number] & { gear: Gear })[] };
 
 /** The packing list as stops through the house: fullest place first, unknown places last. */
@@ -8,9 +11,18 @@ export function groupByPlace(trip: Trip, gear: Gear[], places: Place[]): Stop[] 
   for (const item of trip.items) {
     const found = gear.find((g) => g.id === item.gearId);
     if (!found) continue;
-    if (!stops.has(found.placeId))
-      stops.set(found.placeId, { place: places.find((p) => p.id === found.placeId), items: [] });
-    stops.get(found.placeId)!.items.push({ ...item, gear: found });
+    const place =
+      places.find((p) => p.id === found.placeId) ??
+      (found.status === 'hidden' ? NOT_NEEDED : undefined);
+    const key = place?.id ?? null;
+    if (!stops.has(key)) stops.set(key, { place, items: [] });
+    stops.get(key)!.items.push({ ...item, gear: found });
+  }
+  // Items stored with a listed camera come right after it.
+  for (const stop of stops.values()) {
+    const partOf = (body: Gear) => stop.items.filter((i) => i.gear.bodyId === body.id);
+    const inside = new Set(stop.items.flatMap((i) => partOf(i.gear)));
+    stop.items = stop.items.filter((i) => !inside.has(i)).flatMap((i) => [i, ...partOf(i.gear)]);
   }
   return [...stops.values()].sort(
     (a, b) =>

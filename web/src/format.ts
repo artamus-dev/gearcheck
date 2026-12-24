@@ -1,15 +1,5 @@
 import type { Gear, Trip, TripInput } from './api.ts';
 
-export const CATEGORY: Record<Gear['category'], string> = {
-  camera: 'Cameras',
-  lens: 'Lenses',
-  accessory: 'Accessories',
-  storage: 'Memory cards',
-  lighting: 'Lighting',
-  audio: 'Audio',
-  other: 'Other',
-};
-
 export const CONDITION: Record<Gear['condition'], string> = {
   new: 'New',
   'like-new': 'Like new',
@@ -39,6 +29,11 @@ export function pesos(centavos: number) {
   })}`;
 }
 
+/** Reads an amount typed in pesos. */
+export const centavos = (typed: string) => Math.round(Number(typed) * 100);
+
+export const number = (n: number) => n.toLocaleString('en-PH');
+
 export const sum = (gear: Gear[]) => gear.reduce((total, g) => total + (g.priceCentavos ?? 0), 0);
 
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -58,8 +53,36 @@ export const longDate = (iso: string) =>
     timeZone: 'UTC',
   });
 
+/** A moment, in the time zone of this device. */
+export const dateTime = (iso: string) =>
+  new Date(iso).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+
 /** Today where the user is, as YYYY-MM-DD. */
 export const today = () => new Date().toLocaleDateString('sv-SE');
+
+/** Time since a date in its two largest units, such as "2 years 3 months". */
+export function age(iso: string) {
+  const [from, now] = [utc(iso), utc(today())];
+  const months =
+    (now.getUTCFullYear() - from.getUTCFullYear()) * 12 +
+    (now.getUTCMonth() - from.getUTCMonth()) -
+    Number(now.getUTCDate() < from.getUTCDate());
+  if (months < 1)
+    return count(Math.max(0, Math.round((now.getTime() - from.getTime()) / 86_400_000)), 'day');
+  return [
+    months >= 12 && count(Math.floor(months / 12), 'year'),
+    months % 12 > 0 && count(months % 12, 'month'),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
 
 export function isOver(trip: Trip) {
   const end = utc(trip.startDate);

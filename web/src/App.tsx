@@ -1,14 +1,16 @@
 import {
   CameraIcon,
   GaugeIcon,
+  HeartIcon,
   MapPinIcon,
-  MoonIcon,
   SuitcaseRollingIcon,
-  SunIcon,
+  ToolboxIcon,
 } from '@phosphor-icons/react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router';
-import { useGear, usePlaces, useTrips } from './api.ts';
+import { inUse, isOwned } from '../../server/src/lists.ts';
+import { useGear, usePlaces, useTrips, useWishes } from './api.ts';
+import { CamerasPage } from './CamerasPage.tsx';
 import { isOver } from './format.ts';
 import { GearPage } from './GearPage.tsx';
 import { NewTrip } from './NewTrip.tsx';
@@ -16,7 +18,8 @@ import { Overview } from './Overview.tsx';
 import { PlacesPage } from './PlacesPage.tsx';
 import { TripPage } from './TripPage.tsx';
 import { TripsPage } from './TripsPage.tsx';
-import { Notice, PageHead, SharedContext } from './ui.tsx';
+import { Notice, PageHead, SharedContext, ThemeButton } from './ui.tsx';
+import { WishlistPage } from './WishlistPage.tsx';
 
 export function App() {
   const [hidden, setHidden] = useState(() => localStorage.getItem('hideAmounts') === 'yes');
@@ -29,6 +32,7 @@ export function App() {
   const gear = useGear();
   const places = usePlaces();
   const trips = useTrips();
+  const wishes = useWishes();
 
   useEffect(() => localStorage.setItem('hideAmounts', hidden ? 'yes' : 'no'), [hidden]);
   useEffect(() => {
@@ -43,7 +47,13 @@ export function App() {
 
   const sections = [
     { to: '/', label: 'Overview', icon: GaugeIcon },
-    { to: '/gear', label: 'Gear', icon: CameraIcon, total: gear.data?.length },
+    { to: '/gear', label: 'Gear', icon: ToolboxIcon, total: gear.data?.filter(inUse).length },
+    {
+      to: '/cameras',
+      label: 'Cameras',
+      icon: CameraIcon,
+      total: gear.data?.filter((g) => g.category === 'camera' && isOwned(g)).length,
+    },
     { to: '/places', label: 'Places', icon: MapPinIcon, total: places.data?.length },
     {
       to: '/trips',
@@ -51,6 +61,7 @@ export function App() {
       icon: SuitcaseRollingIcon,
       total: trips.data?.filter((t) => !isOver(t)).length,
     },
+    { to: '/wishlist', label: 'Wishlist', icon: HeartIcon, total: wishes.data?.length },
   ];
 
   return (
@@ -71,17 +82,19 @@ export function App() {
             </NavLink>
           ))}
         </nav>
-        <ThemeButton />
+        <ThemeButton className="theme" />
       </div>
       <main id="main" tabIndex={-1}>
         <Notice />
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/gear" element={<GearPage />} />
+          <Route path="/cameras" element={<CamerasPage />} />
           <Route path="/places" element={<PlacesPage />} />
           <Route path="/trips" element={<TripsPage />} />
           <Route path="/trips/new" element={<NewTrip />} />
           <Route path="/trips/:id" element={<TripPage />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
           <Route
             path="*"
             element={
@@ -96,27 +109,5 @@ export function App() {
         </Routes>
       </main>
     </SharedContext>
-  );
-}
-
-function ThemeButton() {
-  const [dark, setDark] = useState(() => {
-    const saved = document.documentElement.dataset.theme;
-    return saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-  const change = () => {
-    const theme = dark ? 'light' : 'dark';
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('theme', theme);
-    setDark(!dark);
-  };
-  return (
-    <button type="button" className="theme" onClick={change}>
-      {dark ? <SunIcon aria-hidden weight="bold" /> : <MoonIcon aria-hidden weight="bold" />}
-      <span>
-        {dark ? 'Light' : 'Dark'}
-        <span className="sr"> theme</span>
-      </span>
-    </button>
   );
 }

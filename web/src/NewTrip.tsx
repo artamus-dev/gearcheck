@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { isOwned } from '../../server/src/lists.ts';
 import { useCreateTrip, useGear, useModel, type TripInput } from './api.ts';
 import { REGIONS, usualWeather } from './climate.ts';
 import { count, RAIN, TEMPERATURE, today } from './format.ts';
@@ -55,6 +56,7 @@ const MONTH = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
 export function NewTrip() {
   const navigate = useNavigate();
   const gear = useGear();
+  const owned = gear.data?.filter(isOwned);
   const model = useModel();
   const create = useCreateTrip();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -100,7 +102,7 @@ export function NewTrip() {
     );
   };
 
-  if (gear.data?.length === 0)
+  if (owned?.length === 0)
     return (
       <>
         <PageHead title="Plan a trip" />
@@ -120,10 +122,9 @@ export function NewTrip() {
         <PageHead title={trip.name} />
         <section className="tag choosing" role="status">
           <header>
-            <h2>Choosing from {count(gear.data?.length ?? 0, 'item')}</h2>
+            <h2>Choosing from {count(owned?.length ?? 0, 'item')}</h2>
             <p>
-              Matching cameras, lenses and batteries to your plans. This usually takes a few
-              seconds.
+              Matching cameras, lenses and batteries to your plans. This can take half a minute.
             </p>
           </header>
           <div className="skeleton">

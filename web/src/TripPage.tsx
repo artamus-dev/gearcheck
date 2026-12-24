@@ -1,22 +1,28 @@
 import { CheckIcon, WarningIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { isOwned } from '../../server/src/lists.ts';
+import { isOut, lastKnownByItem } from '../../server/src/movements.ts';
 import {
   useAddItem,
   useDeleteTrip,
   useGear,
+  useKeepTrip,
+  useMovements,
   usePackItem,
   usePlaces,
+  useRefreshTrip,
   useRemakeTrip,
   useRemoveItem,
+  useSeen,
   useTrips,
   type Gear,
   type Place,
   type Trip,
 } from './api.ts';
-import { count, longDate, weatherText } from './format.ts';
+import { count, isOver, longDate, today, weatherText } from './format.ts';
 import { groupByPlace, type Stop } from './places.ts';
-import { ConfirmButton, Loading, PageHead, PlaceTag, Problem, useShared } from './ui.tsx';
+import { ConfirmButton, Loading, PageHead, Plate, Problem, Stored, useShared } from './ui.tsx';
 
 export function TripPage() {
   const id = Number(useParams().id);
@@ -39,7 +45,7 @@ export function TripPage() {
         </p>
       </>
     );
-  return <Packing trip={trip} gear={gear.data} places={places.data} />;
+  return <Packing key={trip.id} trip={trip} gear={gear.data} places={places.data} />;
 }
 
 const stopId = (stop: Stop) => `place-${stop.place?.id ?? 'none'}`;
@@ -55,6 +61,43 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
   const stops = groupByPlace(trip, gear, places);
   const packed = trip.items.filter((i) => i.packed).length;
   const { setNotice } = useShared();
+  const refresh = useRefreshTrip();
+  const keep = useKeepTrip();
+  const outdated = trip.stale && !isOver(trip);
+
+  const update = () => {
+    const before = new Map(
+      trip.items.map((i) => [i.gearId, gear.find((g) => g.id === i.gearId)?.name]),
+    );
+    refresh.mutate(trip.id, {
+      onSuccess: ({ items }) => {
+        const now = new Set(items.map((i) => i.gearId));
+        const added = items.filter((i) => !before.has(i.gearId));
+        const gone = [...before].filter(([id]) => !now.has(id));
+        setNotice(
+          <>
+            <p>
+              {added.length + gone.length
+                ? 'This list now matches your gear.'
+                : 'Checked against your gear. Nothing on this list needed to change.'}
+            </p>
+            {added.length > 0 && (
+              <p>Added: {added.map((i) => gear.find((g) => g.id === i.gearId)?.name).join(', ')}</p>
+            )}
+            {gone.length > 0 && <p>Taken off: {gone.map(([, name]) => name).join(', ')}</p>}
+          </>,
+        );
+      },
+    });
+  };
+
+  // Once per visit, and only before packing starts: a list must not change under someone's hands.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (!outdated || packed > 0 || asked.current) return;
+    asked.current = true;
+    update();
+  });
 
   const takeOff = ({ gear: g, reason, packed }: Stop['items'][number]) =>
     removeItem.mutate(g.id, {
@@ -98,8 +141,42 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
         .
       </p>
       <Problem
-        error={pack.error ?? add.error ?? removeItem.error ?? remake.error ?? remove.error}
+        error={
+          pack.error ??
+          add.error ??
+          removeItem.error ??
+          remake.error ??
+          remove.error ??
+          refresh.error ??
+          keep.error
+        }
       />
+      {trip.startDate <= today() && <CheckIn trip={trip} gear={gear} />}
+      {outdated && (
+        <div className="outdated" role="status">
+          {refresh.isPending ? (
+            <p>Your gear changed. Updating this list can take half a minute.</p>
+          ) : (
+            <>
+              <p>
+                Your gear changed after this list was made. An update keeps what you packed, added
+                or took off.
+              </p>
+              <button type="button" className="button" onClick={update}>
+                Update list
+              </button>
+              <button
+                type="button"
+                className="button"
+                disabled={keep.isPending}
+                onClick={() => keep.mutate(trip.id)}
+              >
+                Keep as it is
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       <nav className="route" aria-label="Places to visit">
         <strong role="status">
@@ -113,6 +190,7 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
               key={stopId(stop)}
               data-done={isPacked(stop) || undefined}
               data-unknown={!stop.place || undefined}
+              data-color={stop.place?.color}
             >
               <a href={`#${stopId(stop)}`}>
                 {stop.place?.code ?? '?'}
@@ -158,12 +236,11 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
               id={stopId(stop)}
               className="tag stop"
               data-done={isPacked(stop) || undefined}
+              data-color={stop.place?.color ?? 'none'}
               aria-labelledby={`${stopId(stop)}-name`}
             >
               <header>
-                <span className={stop.place ? 'big-code' : 'big-code none'} aria-hidden="true">
-                  {stop.place?.code ?? '?'}
-                </span>
+                <Plate place={stop.place} />
                 <h2 id={`${stopId(stop)}-name`}>{stop.place?.name ?? 'No place yet'}</h2>
                 <strong>
                   {isPacked(stop)
@@ -174,6 +251,10 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
               <ul>
                 {stop.items.map((item) => {
                   const { gear: g, reason, packed } = item;
+                  const body = gear.find((x) => x.id === g.bodyId);
+                  const inside = gear.filter(
+                    (x) => x.bodyId === g.id && !trip.items.some((i) => i.gearId === x.id),
+                  );
                   return (
                     <li key={g.id} data-packed={packed || undefined}>
                       <label>
@@ -185,6 +266,10 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
                         <span className="words">
                           <strong>{g.name}</strong>
                           <small>{reason}</small>
+                          {body && <small>Stored with {body.name}</small>}
+                          {inside.length > 0 && (
+                            <small>Also with it: {inside.map((x) => x.name).join(', ')}</small>
+                          )}
                         </span>
                       </label>
                       <button
@@ -205,6 +290,22 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
         </div>
 
         <aside>
+          {trip.cables.length > 0 && (
+            <section>
+              <h2>Cables to bring</h2>
+              <ul className="checks">
+                {trip.cables.map(({ cable, gearIds, advice }) => (
+                  <li key={cable} className="words">
+                    <strong>{cable}</strong>
+                    {advice && <span>{advice}</span>}
+                    <small>
+                      Charges {gearIds.map((id) => gear.find((g) => g.id === id)?.name).join(', ')}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {trip.checks.length > 0 && (
             <section>
               <h2>Before you leave</h2>
@@ -281,6 +382,51 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
   );
 }
 
+/** What was packed and has not been marked as back. What stays here is what to look for. */
+function CheckIn({ trip, gear }: { trip: Trip; gear: Gear[] }) {
+  const known = lastKnownByItem(useMovements().data ?? []);
+  const seen = useSeen();
+  const out = gear.filter((g) => {
+    const last = known.get(g.id);
+    return isOwned(g) && isOut(last) && last!.tripId === trip.id;
+  });
+  if (!out.length) return null;
+  return (
+    <section className="sheet check-in" aria-labelledby="check-in">
+      <div className="sheet-head">
+        <h2 id="check-in">{count(out.length, 'item')} still out</h2>
+        <button
+          type="button"
+          className="button primary"
+          disabled={seen.isPending}
+          onClick={() => seen.mutate(out.map((g) => g.id))}
+        >
+          Everything is back
+        </button>
+      </div>
+      <p className="quiet">
+        Mark each item as you put it away. Anything left here was last seen on this trip.
+      </p>
+      <Problem error={seen.error} />
+      <ul>
+        {out.map((g) => (
+          <li key={g.id}>
+            <strong>{g.name}</strong>
+            <button
+              type="button"
+              className="button"
+              disabled={seen.isPending}
+              onClick={() => seen.mutate([g.id])}
+            >
+              Back<span className="sr">: {g.name}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function AddMore(props: {
   trip: Trip;
   gear: Gear[];
@@ -296,6 +442,7 @@ function AddMore(props: {
         .filter(
           (g) =>
             !listed.has(g.id) &&
+            isOwned(g) &&
             words.every((w) => `${g.name} ${g.brand}`.toLowerCase().includes(w)),
         )
         .slice(0, 6)
@@ -321,7 +468,7 @@ function AddMore(props: {
             <li key={g.id}>
               <span className="words">
                 <strong>{g.name}</strong>
-                <PlaceTag place={props.places.find((p) => p.id === g.placeId)} />
+                <Stored item={g} gear={props.gear} places={props.places} />
               </span>
               <button
                 type="button"

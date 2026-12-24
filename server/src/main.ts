@@ -9,9 +9,10 @@ import { GearController, GearService, PlacesController } from './gear.js';
 import { ModelService } from './model.service.js';
 import { ROOT } from './root.js';
 import { TripsController, TripsService } from './trips.js';
+import { WishesController } from './wishes.js';
 
 @Module({
-  controllers: [GearController, PlacesController, TripsController],
+  controllers: [GearController, PlacesController, TripsController, WishesController],
   providers: [Db, GearService, ModelService, TripsService],
 })
 class AppModule {}

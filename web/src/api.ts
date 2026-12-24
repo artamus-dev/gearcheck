@@ -5,10 +5,19 @@ import type {
   PackingList,
   Place,
   PlaceInput,
+  ReadingInput,
+  SavingInput,
+  StatusInput,
   TripInput,
+  Wish,
+  WishInput,
 } from '../../server/src/schemas.ts';
+import type { Movement } from '../../server/src/movements.ts';
+import type { Saving } from '../../server/src/saving.ts';
+import type { Reading } from '../../server/src/shutter.ts';
+import { today } from './format.ts';
 
-export type { Gear, GearInput, Place, TripInput };
+export type { Gear, GearInput, Place, Reading, Saving, TripInput, Wish };
 
 export interface Trip {
   id: number;
@@ -16,9 +25,13 @@ export interface Trip {
   startDate: string;
   plan: TripInput;
   source: PackingList['source'];
+  /** The gear changed after this list was made. */
+  stale: boolean;
   summary: string;
   checks: string[];
   gaps: string[];
+  /** Charging cables for what is on the list. `advice` is the model's, and can be empty. */
+  cables: { cable: string; gearIds: number[]; advice: string }[];
   leftBehind: { gearId: number; reason: string }[];
   items: { gearId: number; reason: string; packed: boolean }[];
 }
@@ -58,6 +71,18 @@ export const usePlaces = () =>
   useQuery({ queryKey: ['places'], queryFn: () => request<Place[]>('GET', 'places') });
 export const useTrips = () =>
   useQuery({ queryKey: ['trips'], queryFn: () => request<Trip[]>('GET', 'trips') });
+export const useMovements = () =>
+  useQuery({
+    queryKey: ['movements'],
+    queryFn: () => request<Movement[]>('GET', 'gear/movements'),
+  });
+export const useReadings = () =>
+  useQuery({
+    queryKey: ['shutter'],
+    queryFn: () => request<Reading[]>('GET', 'gear/shutter'),
+  });
+export const useWishes = () =>
+  useQuery({ queryKey: ['wishes'], queryFn: () => request<Wish[]>('GET', 'wishes') });
 export const useModel = () =>
   useQuery({
     queryKey: ['model'],
@@ -86,8 +111,31 @@ export const useDeleteGear = () =>
   });
 export const useMoveGear = () =>
   useMutation({
-    mutationFn: (input: { gearIds: number[]; placeId: number | null }) =>
+    mutationFn: (input: { gearIds: number[]; placeId: number | null; bodyId: number | null }) =>
       request<void>('POST', 'gear/move', input),
+    onSuccess: refresh,
+  });
+
+export const useSetStatus = () =>
+  useMutation({
+    mutationFn: (input: Omit<StatusInput, 'date'>) =>
+      request<void>('POST', 'gear/status', { ...input, date: today() }),
+    onSuccess: refresh,
+  });
+
+export const useSeen = () =>
+  useMutation({
+    mutationFn: (gearIds: number[]) => request<void>('POST', 'gear/seen', { gearIds }),
+    onSuccess: refresh,
+  });
+export const useAddReading = (gearId: number) =>
+  useMutation({
+    mutationFn: (input: ReadingInput) => request<void>('POST', `gear/${gearId}/shutter`, input),
+    onSuccess: refresh,
+  });
+export const useRemoveReading = () =>
+  useMutation({
+    mutationFn: (id: number) => request<void>('DELETE', `gear/shutter/${id}`),
     onSuccess: refresh,
   });
 
@@ -114,6 +162,28 @@ export const useDeletePlace = () =>
     onSuccess: refresh,
   });
 
+export const useSaveWish = () =>
+  useMutation({
+    mutationFn: ({ id, ...input }: WishInput & { id?: number }) =>
+      request<void>(id ? 'PUT' : 'POST', id ? `wishes/${id}` : 'wishes', input),
+    onSuccess: refresh,
+  });
+export const useDeleteWish = () =>
+  useMutation({
+    mutationFn: (id: number) => request<void>('DELETE', `wishes/${id}`),
+    onSuccess: refresh,
+  });
+export const useAddSaving = (wishId: number) =>
+  useMutation({
+    mutationFn: (input: SavingInput) => request<void>('POST', `wishes/${wishId}/savings`, input),
+    onSuccess: refresh,
+  });
+export const useRemoveSaving = () =>
+  useMutation({
+    mutationFn: (id: number) => request<void>('DELETE', `wishes/savings/${id}`),
+    onSuccess: refresh,
+  });
+
 export const useCreateTrip = () =>
   useMutation({
     mutationFn: (input: TripInput) => request<Trip>('POST', 'trips', input),
@@ -123,6 +193,16 @@ export const useRemakeTrip = () =>
   useMutation({
     mutationFn: (id: number) => request<Trip>('POST', `trips/${id}/remake`),
     onSuccess: refreshFirst,
+  });
+export const useRefreshTrip = () =>
+  useMutation({
+    mutationFn: (id: number) => request<Trip>('POST', `trips/${id}/refresh`),
+    onSuccess: refreshFirst,
+  });
+export const useKeepTrip = () =>
+  useMutation({
+    mutationFn: (id: number) => request<Trip>('POST', `trips/${id}/keep`),
+    onSuccess: refresh,
   });
 export const useDeleteTrip = () =>
   useMutation({
@@ -161,8 +241,9 @@ export const usePackItem = (tripId: number) => {
     },
     onError: (_error, { gearId, packed }) => show(gearId, !packed),
     onSettled: () => {
-      if (queryClient.isMutating({ mutationKey: ['pack'] }) === 1)
-        void queryClient.invalidateQueries({ queryKey: ['trips'] });
+      if (queryClient.isMutating({ mutationKey: ['pack'] }) !== 1) return;
+      void queryClient.invalidateQueries({ queryKey: ['trips'] });
+      void queryClient.invalidateQueries({ queryKey: ['movements'] });
     },
   });
 };

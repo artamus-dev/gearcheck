@@ -2,6 +2,7 @@ import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { PLACE_COLORS } from './lists.js';
 import { ROOT } from './root.js';
 
 const SCHEMA = `
@@ -42,7 +43,57 @@ CREATE TABLE IF NOT EXISTS trip_items (
   packed INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (tripId, gearId)
 ) STRICT;
+
+CREATE TABLE IF NOT EXISTS shutter_readings (
+  id INTEGER PRIMARY KEY,
+  gearId INTEGER NOT NULL REFERENCES gear(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  count INTEGER NOT NULL,
+  UNIQUE (gearId, date)
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS wishes (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  priceCentavos INTEGER NOT NULL,
+  startCentavos INTEGER NOT NULL,
+  targetDate TEXT,
+  notes TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS savings (
+  id INTEGER PRIMARY KEY,
+  wishId INTEGER NOT NULL REFERENCES wishes(id) ON DELETE CASCADE,
+  date TEXT NOT NULL,
+  centavos INTEGER NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS movements (
+  id INTEGER PRIMARY KEY,
+  gearId INTEGER NOT NULL REFERENCES gear(id) ON DELETE CASCADE,
+  at TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  placeId INTEGER,
+  code TEXT,
+  place TEXT,
+  body TEXT,
+  tripId INTEGER,
+  trip TEXT
+) STRICT;
 `;
+
+/** Not in SCHEMA, so that databases made by an earlier version get them too. */
+const LATER_COLUMNS = [
+  ['gear', 'bodyId', 'INTEGER REFERENCES gear(id) ON DELETE SET NULL'],
+  ['gear', 'shutterLife', 'INTEGER'],
+  ['gear', 'cable', "TEXT NOT NULL DEFAULT ''"],
+  ['places', 'color', "TEXT NOT NULL DEFAULT ''"],
+  ['trips', 'gearKey', "TEXT NOT NULL DEFAULT ''"],
+  ['trips', 'takenOff', "TEXT NOT NULL DEFAULT '[]'"],
+  ['gear', 'status', "TEXT NOT NULL DEFAULT 'use'"],
+  ['gear', 'retiredOn', 'TEXT'],
+  ['trips', 'cables', "TEXT NOT NULL DEFAULT '[]'"],
+];
 
 @Injectable()
 export class Db implements OnApplicationShutdown {
@@ -55,6 +106,23 @@ export class Db implements OnApplicationShutdown {
     this.sqlite = new DatabaseSync(path);
     this.sqlite.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
     this.sqlite.exec(SCHEMA);
+    this.transaction(() => {
+      for (const [table, column, type] of LATER_COLUMNS) {
+        const columns = this.all<{ name: string }>(`PRAGMA table_info(${table})`);
+        if (!columns.some((c) => c.name === column))
+          this.sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+      }
+      this.all<{ id: number; color: string }>('SELECT id, color FROM places ORDER BY id').forEach(
+        ({ id, color }, i) => {
+          if (!color)
+            this.run(
+              'UPDATE places SET color = ? WHERE id = ?',
+              PLACE_COLORS[i % PLACE_COLORS.length],
+              id,
+            );
+        },
+      );
+    });
   }
 
   all<T>(sql: string, ...params: (string | number | null)[]): T[] {

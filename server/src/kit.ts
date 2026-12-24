@@ -23,6 +23,27 @@ const isDrone = (g: Gear) =>
 const isAction = (g: Gear) =>
   isCamera(g) && !isDrone(g) && has(g, /insta360|gopro|osmo|\bgo ?3|\bhero/);
 const isBody = (g: Gear) => isCamera(g) && !isDrone(g) && !isAction(g);
+/** Drones and action cameras have no mechanical shutter to count. */
+export const hasShutter = isBody;
+
+/** Why these items cannot be stored with this camera, worded to follow its name. Null when they can. */
+export function attachProblem(
+  items: (Pick<Gear, 'category'> & { id?: number })[],
+  body: Gear,
+  all: Gear[],
+): string | null {
+  if (!isCamera(body)) return 'is not a camera';
+  if (items.some((i) => i.category === 'camera' || i.id === body.id))
+    return 'cannot hold another camera';
+  const lenses = items.filter((i) => i.category === 'lens');
+  if (!lenses.length) return null;
+  if (!isBody(body)) return 'does not take lenses';
+  if (lenses.length > 1) return 'takes only one lens';
+  const attached = all.find(
+    (g) => g.bodyId === body.id && g.category === 'lens' && g.id !== lenses[0].id,
+  );
+  return attached ? `already has ${attached.name} on it` : null;
+}
 
 type Mount = 'E' | 'EF-M' | 'EF' | null;
 
@@ -200,6 +221,7 @@ export function rulesList(gear: Gear[], trip: TripInput): PackingList {
       'Made with the built-in rules: a camera and lens for each activity, then what they need to run.',
     pack: [...pack].map(([id, reason]) => ({ id, reason })),
     leave,
+    cables: [],
     checks: weatherChecks(trip),
   };
 }
@@ -220,18 +242,33 @@ export function weatherChecks(trip: TripInput): string[] {
   return checks;
 }
 
+/** What is on the list, and what is stored with a listed camera and so comes along unlisted. */
+const comingAlong = (listed: Gear[], all: Gear[]) =>
+  all.filter((g) => listed.includes(g) || listed.some((camera) => camera.id === g.bodyId));
+
+/** Each kind of charging cable the list needs right now, with the items it charges. */
+export function cablesFor(listed: Gear[], all: Gear[]): { cable: string; gearIds: number[] }[] {
+  const kinds = new Map<string, number[]>();
+  for (const { id, cable } of comingAlong(listed, all))
+    if (cable) kinds.set(cable, [...(kinds.get(cable) ?? []), id]);
+  return [...kinds].map(([cable, gearIds]) => ({ cable, gearIds }));
+}
+
 /** Gaps in what is on the list right now, whoever made it. */
-export function kitGaps(packed: Gear[], all: Gear[]): string[] {
+export function kitGaps(listed: Gear[], all: Gear[]): string[] {
   const gaps: string[] = [];
+  const withListed = (g: Gear) => listed.some((camera) => camera.id === g.bodyId);
+  const packed = comingAlong(listed, all);
   const bodies = packed.filter(isBody);
   const lenses = packed.filter((g) => g.category === 'lens');
   for (const body of bodies) {
     // An unknown mount is not reported: it would be a guess.
-    if (mount(body) && !lenses.some((l) => !mount(l) || fits(l, body, all)))
+    if (mount(body) && !lenses.some((l) => l.bodyId === body.id || !mount(l) || fits(l, body, all)))
       gaps.push(`No lens on this list fits the ${body.name}.`);
   }
   for (const lens of lenses) {
-    if (!mount(lens) || bodies.some((b) => !mount(b) || fits(lens, b, packed))) continue;
+    if (withListed(lens) || !mount(lens) || bodies.some((b) => !mount(b) || fits(lens, b, packed)))
+      continue;
     const viaAdapter = bodies.some((b) => fits(lens, b, all) === 'adapted');
     gaps.push(
       viaAdapter
@@ -243,7 +280,8 @@ export function kitGaps(packed: Gear[], all: Gear[]): string[] {
     gaps.push('No memory card on this list.');
   for (const camera of packed.filter((g) => isBody(g) || isDrone(g))) {
     const spareFor = (g: Gear) =>
-      isBattery(g) && devices(g).some((d) => devices(camera).includes(d));
+      isBattery(g) &&
+      (g.bodyId === camera.id || devices(g).some((d) => devices(camera).includes(d)));
     // DJI's Fly More kits come with extra batteries.
     if (packed.some(spareFor) || has(camera, /fly more/)) continue;
     gaps.push(

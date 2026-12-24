@@ -1,9 +1,20 @@
+import { CheckIcon } from '@phosphor-icons/react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
+import { needsPlace, PLACE_COLORS, type PlaceColor } from '../../server/src/lists.ts';
 import { useDeletePlace, useGear, usePlaces, useSavePlace, type Gear, type Place } from './api.ts';
 import { count, sum } from './format.ts';
 import { suggestCode } from './places.ts';
-import { ConfirmButton, HideAmounts, Loading, Money, PageHead, Problem } from './ui.tsx';
+import {
+  ConfirmButton,
+  HideAmounts,
+  Loading,
+  Money,
+  PageHead,
+  Plate,
+  Problem,
+  useWide,
+} from './ui.tsx';
 
 export function PlacesPage() {
   const gear = useGear();
@@ -15,7 +26,7 @@ export function PlacesPage() {
     if (error)
       return <Problem error={error} retry={() => [gear, places].forEach((q) => q.refetch())} />;
     if (!gear.data || !places.data) return <Loading />;
-    const lost = gear.data.filter((g) => g.placeId === null);
+    const lost = gear.data.filter(needsPlace);
     return (
       <div className="places">
         <ul className="sheet place-list">
@@ -61,11 +72,10 @@ export function PlacesPage() {
 }
 
 function PlaceRow({ place, gear, onEdit }: { place?: Place; gear: Gear[]; onEdit?: () => void }) {
+  const listed = useWide() ? 24 : 3;
   return (
     <li>
-      <span className={place ? 'big-code' : 'big-code none'} aria-hidden={!place}>
-        {place?.code ?? '?'}
-      </span>
+      <Plate place={place} />
       <div className="place-about">
         <h2>{place?.name ?? 'No place yet'}</h2>
         <p className="quiet">
@@ -78,18 +88,20 @@ function PlaceRow({ place, gear, onEdit }: { place?: Place; gear: Gear[]; onEdit
           )}
         </p>
         {gear.length > 0 && (
-          <p className="contents">
-            {gear
-              .slice(0, 3)
-              .map((g) => g.name)
-              .join(', ')}
-            {gear.length > 3 && `, and ${gear.length - 3} more`}
-          </p>
+          <ul className="contents">
+            {gear.slice(0, listed).map((g) => (
+              <li key={g.id}>{g.name}</li>
+            ))}
+            {gear.length > listed && <li className="quiet">and {gear.length - listed} more</li>}
+          </ul>
         )}
       </div>
       <div className="actions">
         {gear.length > 0 && (
-          <Link className="button" to={`/gear?place=${place?.id ?? 'none'}`}>
+          <Link
+            className="button"
+            to={place ? `/gear?place=${place.id}&show=all` : '/gear?place=none'}
+          >
             {place ? 'Show gear' : 'Assign places'}
           </Link>
         )}
@@ -117,10 +129,15 @@ function PlaceForm({
   const [name, setName] = useState(place?.name ?? '');
   const [typed, setTyped] = useState<string | null>(place?.code ?? null);
   const taken = places.filter((p) => p.id !== place?.id).map((p) => p.code);
+  const [color, setColor] = useState<PlaceColor>(
+    place?.color ??
+      PLACE_COLORS.find((c) => !places.some((p) => p.color === c)) ??
+      PLACE_COLORS[places.length % PLACE_COLORS.length],
+  );
   const code = typed ?? suggestCode(name, taken);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    save.mutate({ id: place?.id, name, code }, { onSuccess: onDone });
+    save.mutate({ id: place?.id, name, code, color }, { onSuccess: onDone });
   };
   return (
     <form className="place-form" onSubmit={submit}>
@@ -147,6 +164,23 @@ function PlaceForm({
           autoComplete="off"
         />
       </label>
+      <fieldset>
+        <legend>Color</legend>
+        <div className="swatches">
+          {PLACE_COLORS.map((c) => (
+            <label key={c} data-color={c} title={c[0].toUpperCase() + c.slice(1)}>
+              <input
+                type="radio"
+                name={`color-${place?.id ?? 'new'}`}
+                checked={color === c}
+                onChange={() => setColor(c)}
+              />
+              <span className="sr">{c}</span>
+              {color === c && <CheckIcon aria-hidden weight="bold" />}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <Problem error={save.error ?? remove.error} />
       <footer>
         <button className="button primary" disabled={save.isPending}>
