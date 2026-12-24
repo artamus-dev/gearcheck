@@ -9,6 +9,7 @@ import { cleanList, ModelService } from './model.service.js';
 import type { Gear, ModelList, TripInput } from './schemas.js';
 import { savingPlan } from './saving.js';
 import { shotsPerMonth } from './shutter.js';
+import { statsCsv } from './stats.js';
 import { TripsService } from './trips.js';
 import { WishesController } from './wishes.js';
 
@@ -600,6 +601,28 @@ describe('CSV', () => {
     expect(brandName('canon', [])).toBe('Canon');
     expect(brandName('SIGMA', ['sigma'])).toBe('sigma');
     expect(brandName('', [])).toBe('Other');
+  });
+  it('exports the overview, retired gear included', () => {
+    const gear: Gear[] = [
+      { ...item('A', 'Sony', 'camera', 900_50), purchaseDate: '2025-02-01', placeId: 1 },
+      { ...item('B', '=SUM(A1)', 'lens', 100_00), purchaseDate: '2025-03-01', status: 'retired' },
+      { ...item('C', 'Sony', 'Drones, big'), priceCentavos: null },
+    ];
+    const zero = ',0.00'.repeat(5);
+    expect(statsCsv(gear, [{ id: 1, name: 'Dry "A"' }]).split('\r\n')).toEqual([
+      'Group,Name,Items,Spent (PHP),"Cameras","Lenses","Accessories","Memory cards","Lighting","Audio","Other","Drones, big"',
+      `Total,"All gear",3,1000.50,900.50,100.00${zero},0.00`,
+      `Category,"Cameras",1,900.50,900.50,0.00${zero},0.00`,
+      `Category,"Lenses",1,100.00,0.00,100.00${zero},0.00`,
+      `Category,"Drones, big",1,0.00,0.00,0.00${zero},0.00`,
+      `Brand,"Sony",2,900.50,900.50,0.00${zero},0.00`,
+      `Brand,"'=SUM(A1)",1,100.00,0.00,100.00${zero},0.00`,
+      `Year,"No date",1,0.00,0.00,0.00${zero},0.00`,
+      `Year,"2025",2,1000.50,900.50,100.00${zero},0.00`,
+      `Place,"Dry ""A""",1,900.50,900.50,0.00${zero},0.00`,
+      `Place,"No place yet",1,0.00,0.00,0.00${zero},0.00`,
+      '',
+    ]);
   });
   it('explains a file with the wrong columns', () => {
     expect(readGearCsv('a,b\n1,2').errors[0].message).toContain('Missing columns');

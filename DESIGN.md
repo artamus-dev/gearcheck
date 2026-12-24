@@ -348,7 +348,7 @@ Two-column pages pair a fluid column with a fixed one: 340px to 440px for the ne
 
 - **From 1720px:** content is capped at 2400px. The overview has three columns. Gear, Places and packing get a 27rem side column. On Gear that column totals what is shown, or holds the edit form in place of the drawer, so the list stays in use. Stops on a packing list and cameras run in two columns.
 - **Up to 1180px:** two-column pages become one column. The category column and the item counts beside bars are hidden.
-- **Up to 760px:** the rail becomes a fixed bottom bar with five sections and the theme switch. Labels stay under their icons and the wordmark goes. Main padding is 1.25rem by 1rem, with 6.5rem below to clear the bar. The next trip moves above spending. Hide amounts and Import CSV shrink to icons that keep their accessible names; other head actions keep their words. Tables drop the brand, date and place columns, and the place chip with its name moves under the item name.
+- **Up to 760px:** the rail becomes a fixed bottom bar with five sections and the theme switch. Labels stay under their icons and the wordmark goes. Main padding is 1.25rem by 1rem, with 6.5rem below to clear the bar. The next trip moves above spending. Hide amounts, Import CSV and Export stats shrink to icons that keep their accessible names; other head actions keep their words. Tables drop the brand, date and place columns, and the place chip with its name moves under the item name.
 
 The route strip sticks to the top while packing, so remaining stops are always in reach.
 

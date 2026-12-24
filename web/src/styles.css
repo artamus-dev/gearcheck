@@ -279,8 +279,10 @@ strong {
   clip-path: inset(50%);
 }
 
-.phone-only {
-  display: none;
+@media (min-width: 761px) {
+  .button.phone-only {
+    display: none;
+  }
 }
 
 /* Shell */
@@ -1915,9 +1917,6 @@ aside .small {
   }
   .theme {
     display: none;
-  }
-  .phone-only {
-    display: inline-flex;
   }
   .total {
     display: none;

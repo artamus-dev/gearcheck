@@ -1,9 +1,10 @@
-import { ArrowRightIcon, PlusIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, DownloadSimpleIcon, PlusIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { hasShutter } from '../../server/src/kit.ts';
 import { CATEGORIES, categoryLabel, inUse, isOwned, needsPlace } from '../../server/src/lists.ts';
 import { isOut, lastKnownByItem } from '../../server/src/movements.ts';
+import { statsCsv } from '../../server/src/stats.ts';
 import {
   useGear,
   useMovements,
@@ -23,6 +24,7 @@ import {
   pesos,
   shortDate,
   sum,
+  today,
   weatherText,
 } from './format.ts';
 import { groupByPlace } from './places.ts';
@@ -92,6 +94,9 @@ export function Overview() {
         <ThemeButton className="button phone-only" />
         <HideAmounts />
         <ImportCsv />
+        {gear.data && gear.data.length > 0 && places.data && (
+          <ExportStats gear={gear.data} places={places.data} />
+        )}
         <Link className="button primary" to="/gear?edit=new">
           <PlusIcon aria-hidden weight="bold" />
           Add gear
@@ -99,6 +104,26 @@ export function Overview() {
       </PageHead>
       {page()}
     </>
+  );
+}
+
+function ExportStats({ gear, places }: { gear: Gear[]; places: Place[] }) {
+  const save = () => {
+    // Excel needs the byte order mark to read accents.
+    const url = URL.createObjectURL(
+      new Blob(['\uFEFF', statsCsv(gear, places)], { type: 'text/csv' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `gearcheck-stats-${today()}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+  return (
+    <button type="button" className="button" onClick={save}>
+      <DownloadSimpleIcon aria-hidden />
+      <span className="label">Export stats</span>
+    </button>
   );
 }
 

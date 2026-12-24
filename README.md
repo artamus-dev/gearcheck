@@ -5,7 +5,8 @@
 See every camera, lens and accessory you own, what it cost and where it is stored. Plan a trip and get a packing list
 drawn only from that gear, grouped by the place you fetch it from.
 
-- **Overview:** total spend by category, brand and year, the next trip, and gear without a place.
+- **Overview:** total spend by category, brand and year, the next trip, and gear without a place. **Export stats** saves
+  the totals by category, brand, year and place as a CSV, amounts included even when they are hidden on screen.
 - **Gear:** search, filter, sort, edit, import a CSV, and move many items to a place at once. Add your own brands and
   categories from the lists in the edit form.
 - **Hide or retire:** hide what you own but do not look for, such as a cabinet or a bag. It leaves the gear list and needs
