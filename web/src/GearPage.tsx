@@ -752,7 +752,7 @@ function GearSheet(props: {
             inputMode="decimal"
             min="0.1"
             max="1000"
-            step="0.1"
+            step="any"
             disabled={protection !== 'waterproof'}
             defaultValue={item?.ratedDepthM ?? ''}
           />

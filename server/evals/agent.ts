@@ -80,7 +80,7 @@ const fitsAsChecked = (run: Run, limitGrams: number) => {
     plan.limitGrams === limitGrams &&
     plan.bagGrams === 2500 &&
     plan.containerGrams === 500 &&
-    [String(total), (total / 1000).toFixed(2), (total / 1000).toFixed(1)].some((t) =>
+    [String(total), ...[3, 2, 1].map((digits) => (total / 1000).toFixed(digits))].some((t) =>
       // The whole number, so 6.7 is not found in 16.74.
       new RegExp(`(?<![\\d.])${t.replace('.', '\\.')}(?!\\.?\\d)`).test(said),
     )
