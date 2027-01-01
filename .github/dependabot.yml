@@ -23,6 +23,14 @@ updates:
       - dependency-name: node
         update-types: [version-update:semver-major]
 
+  # The actions in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+
   # Grype, for npm run scan.
   - package-ecosystem: docker-compose
     directory: /

@@ -140,3 +140,15 @@ list. Either way the app checks that lenses fit the cameras on the list and that
 Mounts and models are read from item names, so keep words like `Sony E`, `EF-M` or `a6700` in them.
 
 Weather is a general assumption by region and month, not a forecast. You can change it in the wizard.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems [in private](SECURITY.md).
+
+## License
+
+Copyright (C) 2026 Baldwin John Sumatra and contributors.
+
+gearcheck is free software under the [GNU Affero General Public License, version 3](LICENSE). If you change it and let
+others use it over a network, offer them your source code too: point the **Source code** link in `web/src/App.tsx` to it.
+The fonts in `web/src/fonts` have [their own license](web/src/fonts/OFL.txt).

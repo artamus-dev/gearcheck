@@ -1608,6 +1608,9 @@ tr[data-retired] .item-name {
   margin-block: -1.125rem 1.25rem;
   color: var(--ink-2);
 }
+.source {
+  margin-block-start: 3rem;
+}
 .trip-weight {
   margin-block: -0.875rem 1.25rem;
 }

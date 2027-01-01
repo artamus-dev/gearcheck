@@ -1,6 +1,7 @@
 {
   "name": "gearcheck",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "engines": { "node": ">=24" },
   "workspaces": ["server", "web"],
@@ -11,7 +12,7 @@
     "start": "npm start -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w web",
     "test": "npm test -w server",
-    "scan": "docker save gearcheck-gearcheck:latest -o image.tar && docker compose run --rm scan",
+    "scan": "docker save gearcheck:latest -o image.tar && docker compose run --rm scan",
     "test:agent": "npm run test:agent -w server --"
   }
 }
