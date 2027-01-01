@@ -162,6 +162,10 @@ describe('MCP tools', () => {
     expect(
       trips.addItem(data.id, { gearId: mystery.id, reason: 'x', packed: false }).weight,
     ).toMatchObject({ totalGrams: 6083, fits: true });
+    const warning = expect.stringMatching(/^Not protected from rain: .*Magnetic mount/);
+    expect(trips.find(data.id).gaps).not.toContainEqual(warning);
+    gear.setSpecs({ items: [{ id: mystery.id, protection: 'none' }] });
+    expect(trips.find(data.id).gaps).toContainEqual(warning);
     gear.remove(lens.id);
     expect(trips.find(data.id).stale).toBe(true);
     await expect(trips.refresh(data.id)).rejects.toThrow('Ask it for a new one');

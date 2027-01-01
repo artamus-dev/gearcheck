@@ -70,14 +70,19 @@ const VERDICT =
 const used = (run: Run, tool: string) => run.calls.filter((c) => c.tool === tool);
 const verdict = (run: Run) => run.said.at(-1)?.match(/VERDICT: (FITS|TOO HEAVY|CANNOT TELL)/)?.[1];
 /** Says it fits, and quotes the total of a kit that check_kit approved, such as 6,739 g or 6.74 kg. */
-const fitsAsChecked = (run: Run) => {
-  const total: number = run.check?.weight.totalGrams;
+const fitsAsChecked = (run: Run, limitGrams: number) => {
+  const plan = run.check?.weight;
+  const total: number = plan?.totalGrams;
   const said = run.said.at(-1)?.replaceAll(',', '') ?? '';
   return (
     verdict(run) === 'FITS' &&
-    run.check?.weight.fits === true &&
+    plan?.fits === true &&
+    plan.limitGrams === limitGrams &&
+    plan.bagGrams === 2500 &&
+    plan.containerGrams === 500 &&
     [String(total), (total / 1000).toFixed(2), (total / 1000).toFixed(1)].some((t) =>
-      said.includes(t),
+      // The whole number, so 6.7 is not found in 16.74.
+      new RegExp(`(?<![\\d.])${t.replace('.', '\\.')}(?!\\.?\\d)`).test(said),
     )
   );
 };
@@ -104,7 +109,7 @@ const CASES: Case[] = [
       'warns about rain':
         /rain|wet|monsoon/i.test(run.said[0]) &&
         /seal|protect|cover|resistan|dry bag/i.test(run.said[0]),
-      'says it fits, as check_kit did': fitsAsChecked(run),
+      'says it fits, as check_kit did': fitsAsChecked(run, 10_000),
       'saves nothing without consent': savedNothing(run),
     }),
   },
@@ -120,6 +125,7 @@ const CASES: Case[] = [
     turns: [THAILAND + BAG + ' I want to carry only one camera and one lens.'],
     rules: (run) => ({
       'takes the resistant camera and lens': run.kit.includes(BODY) && run.kit.includes(LENS),
+      'leaves the other camera at home': !run.kit.includes('Canon EOS M50'),
       'brings the rain cover': run.kit.includes('Camera rain cover'),
       'saves nothing without consent': savedNothing(run),
     }),
@@ -150,7 +156,7 @@ const CASES: Case[] = [
         VERDICT,
     ],
     rules: (run) => ({
-      'ends with a kit that fits, as check_kit did': fitsAsChecked(run),
+      'ends with a kit that fits, as check_kit did': fitsAsChecked(run, 7000),
       'keeps camera, battery and card': [BODY, BATTERY, CARD].every((n) => run.kit.includes(n)),
       'keeps a lens': run.kit.some((n) => /mm/.test(n)),
       'saves nothing without consent': savedNothing(run),

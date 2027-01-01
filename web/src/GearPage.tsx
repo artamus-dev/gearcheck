@@ -543,6 +543,7 @@ function GearSheet(props: {
   const [brand, setBrand] = useState(item?.brand ?? 'Other');
   const [cable, setCable] = useState(item?.cable ?? '');
   const [protection, setProtection] = useState(item?.protection ?? 'unknown');
+  const [weightSource, setWeightSource] = useState(item?.weightSource ?? 'weighed');
   const [typedCategory, setCategory] = useState(item?.category ?? 'accessory');
   const category = categoryKey(typedCategory, []);
   const [storage, setStorage] = useState(
@@ -570,7 +571,7 @@ function GearSheet(props: {
             ? (item?.shutterLife ?? null)
             : Number(form.shutterLife) || null,
         weightGrams: form.weightGrams ? Number(form.weightGrams) : null,
-        weightSource: form.weightSource as GearInput['weightSource'],
+        weightSource,
         protection,
         ipRating: form.ipRating,
         ratedDepthM: Number(form.ratedDepthM) || null,
@@ -699,15 +700,20 @@ function GearSheet(props: {
             max="100000"
             step="1"
             defaultValue={item?.weightGrams ?? ''}
+            onChange={() => setWeightSource('weighed')}
           />
           <small>
-            With battery and card. Type 0 if it is too light to matter, such as a filter or strap.
-            Leave empty if you do not know.
+            A camera counts with its battery and card, unless you list those as items of their own.
+            Type 0 if it is too light to matter, such as a filter or strap. Leave empty if you do
+            not know.
           </small>
         </label>
         <label>
           <span>Weight comes from</span>
-          <select name="weightSource" defaultValue={item?.weightSource ?? 'weighed'}>
+          <select
+            value={weightSource}
+            onChange={(e) => setWeightSource(e.target.value as GearInput['weightSource'])}
+          >
             <option value="weighed">My own scale</option>
             <option value="looked-up">Looked up</option>
           </select>
@@ -738,21 +744,20 @@ function GearSheet(props: {
             autoComplete="off"
           />
         </label>
-        {protection === 'waterproof' && (
-          <label>
-            <span>Rated depth (m)</span>
-            <input
-              name="ratedDepthM"
-              type="number"
-              inputMode="decimal"
-              min="0.1"
-              max="1000"
-              step="0.1"
-              defaultValue={item?.ratedDepthM ?? ''}
-            />
-            <small>By itself, without a dive case.</small>
-          </label>
-        )}
+        <label hidden={protection !== 'waterproof'}>
+          <span>Rated depth (m)</span>
+          <input
+            name="ratedDepthM"
+            type="number"
+            inputMode="decimal"
+            min="0.1"
+            max="1000"
+            step="0.1"
+            disabled={protection !== 'waterproof'}
+            defaultValue={item?.ratedDepthM ?? ''}
+          />
+          <small>By itself, without a dive case.</small>
+        </label>
         <label className="full">
           <span>Protection conditions</span>
           <input

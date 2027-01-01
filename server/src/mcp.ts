@@ -72,7 +72,9 @@ const SaveInput = TripInput.extend({
     .array(z.string().trim().min(1).max(300))
     .max(12)
     .default([])
-    .describe('Things to do before leaving. Put the rain and water warnings here.'),
+    .describe(
+      'Things to do before leaving, such as how to keep the kit dry. gearcheck shows the gaps and waterWarnings of check_kit by itself, so leave those out.',
+    ),
 });
 
 /** Four tools for the owner's AI agent. They show no prices, serial numbers, dates or places. */
@@ -178,7 +180,7 @@ export function mcpFetch(gear: GearService, trips: TripsService) {
       'set_gear_specs',
       {
         description:
-          "Fills in weight and protection. Look each value up for the exact model, show the owner the values with their sources, and save only after they agree. Fields you leave out stay as they are. weightGrams is everything the item puts in the bag: cameras with battery and card, sets as the sum of what is brought. Use 0 for things too light to matter, such as filters and straps, and never guess: null is unknown. Use resistant for a maker's weather sealing claim, and for things rain cannot harm. Use none when the maker makes no claim. ratedDepthM is without a dive case. Put conditions in protectionNote. weightSource is weighed only when the owner read it off a scale.",
+          "Fills in weight and protection. Look each value up for the exact model, show the owner the values with their sources, and save only after they agree. Fields you leave out stay as they are. weightGrams is everything the item puts in the bag: cameras with the battery and card inside, unless those are items of their own, and sets as the sum of what is brought. Use 0 for things too light to matter, such as filters and straps, and never guess: null is unknown. Use resistant for a maker's weather sealing claim, and for things rain cannot harm. Use none when the maker makes no claim. ratedDepthM is without a dive case. Put conditions in protectionNote. weightSource is weighed only when the owner read it off a scale.",
         inputSchema: SpecsInput,
         annotations: { destructiveHint: true, idempotentHint: true },
       },

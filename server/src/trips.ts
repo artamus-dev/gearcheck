@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { Db } from './db.js';
 import { GearService } from './gear.js';
-import { cablesFor, kitGaps, rulesList, weightCheck } from './kit.js';
+import { cablesFor, kitGaps, rulesList, waterWarnings, weightCheck } from './kit.js';
 import { gearKey, ModelService } from './model.service.js';
 import {
   ADDED_BY_OWNER,
@@ -289,7 +289,11 @@ export class TripsService {
       stale: trip.gearKey !== gearKey(owned),
       summary: trip.summary,
       checks: JSON.parse(trip.checks) as string[],
-      gaps: kitGaps(onList, all),
+      // The built-in rules and the model write their own rain advice in the checks.
+      gaps: [
+        ...kitGaps(onList, all),
+        ...(trip.source === 'agent' ? waterWarnings(onList, all, plan) : []),
+      ],
       weight: plan.weight ? weightCheck(onList, all, plan.weight) : null,
       // The kinds come from the list as it is now, so one the model forgot is still shown.
       cables: cablesFor(onList, all).map((c) => ({
