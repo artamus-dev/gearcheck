@@ -5,6 +5,7 @@
 .serena
 data
 **/dist
+**/dist-demo
 **/node_modules
 **/*.tsbuildinfo
 image.tar

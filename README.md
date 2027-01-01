@@ -56,6 +56,15 @@ Open <http://localhost:3000>. On a phone on the same Wi-Fi, use this computer's 
 For development, run `npm run dev:server` and `npm run dev:web` in two terminals, then open the address Vite prints.
 `npm test` and `npm run typecheck` check the code.
 
+## Demo
+
+`npm run build:demo` makes a version without a server, in `web/dist-demo`. The real server code runs inside the visitor's
+browser, on SQLite for the web and made-up gear from `web/demo/seed.ts`. What a visitor changes stays in that browser tab, and
+closing the tab deletes it. The demo has no language model and no MCP server.
+
+Vercel builds it from `vercel.json`, with no settings or secrets to fill in. Any other host for static files works too, if it
+answers unknown addresses with `index.html`.
+
 ## Use it from an AI agent
 
 While gearcheck runs, it is also an MCP server at `http://localhost:3000/mcp`. To add it to Claude Code:

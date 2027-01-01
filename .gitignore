@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-demo/
+.vercel/
 data/
 image.tar
 .env
