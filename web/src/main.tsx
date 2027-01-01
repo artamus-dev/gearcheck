@@ -6,6 +6,8 @@ import { queryClient } from './api.ts';
 import { App } from './App.tsx';
 import './styles.css';
 
+if (import.meta.env.MODE === 'demo') await import('../demo/server.ts');
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

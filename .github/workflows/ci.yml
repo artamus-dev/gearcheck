@@ -24,6 +24,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run build:demo
+      # The trip shows only if the server code, SQLite and the demo data all work in a browser.
+      - name: Open the demo in Chrome
+        working-directory: web
+        run: |
+          npx vite preview --mode demo --port 4174 &
+          timeout 30 sh -c 'until curl -sf localhost:4174 >/dev/null; do sleep 0.3; done'
+          google-chrome --headless --virtual-time-budget=20000 --dump-dom http://localhost:4174/ | grep -q 'Island weekend'
 
   image:
     runs-on: ubuntu-latest

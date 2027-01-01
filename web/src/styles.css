@@ -1608,6 +1608,12 @@ tr[data-retired] .item-name {
   margin-block: -1.125rem 1.25rem;
   color: var(--ink-2);
 }
+.demo {
+  margin-block-end: 1.25rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  background: var(--well);
+}
 .source {
   margin-block-start: 3rem;
 }

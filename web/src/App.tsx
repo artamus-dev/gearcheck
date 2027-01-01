@@ -85,6 +85,12 @@ export function App() {
         <ThemeButton className="theme" />
       </div>
       <main id="main" tabIndex={-1}>
+        {import.meta.env.MODE === 'demo' && (
+          <p className="demo small">
+            Demo with made-up gear. Your changes stay in this browser tab and are gone when you
+            close it.
+          </p>
+        )}
         <Notice />
         <Routes>
           <Route path="/" element={<Overview />} />
