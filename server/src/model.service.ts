@@ -53,7 +53,7 @@ export class ModelService {
   /** Who receives trip answers and gear names, or null when lists use only the rules. */
   info(): { model: string; host: string } | null {
     const { AI_API_KEY, AI_BASE_URL, AI_MODEL } = process.env;
-    const url = URL.parse(AI_BASE_URL ?? '');
+    const url = AI_API_KEY ? URL.parse(AI_BASE_URL ?? '') : null;
     return AI_API_KEY && AI_MODEL && url?.protocol === 'https:'
       ? { model: AI_MODEL, host: url.host }
       : null;
