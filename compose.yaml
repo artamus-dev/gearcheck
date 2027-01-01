@@ -14,5 +14,19 @@ services:
       - data:/app/data
     restart: unless-stopped
 
+  # Looks for known security problems in the image. Run it with `npm run scan`; `docker compose up` leaves it alone.
+  # It reads a saved copy of the image, so it needs no access to Docker itself.
+  scan:
+    image: anchore/grype:v0.124.0@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77
+    profiles: [scan]
+    command: docker-archive:/image.tar
+    environment:
+      GRYPE_DB_CACHE_DIR: /db
+      GRYPE_CHECK_FOR_APP_UPDATE: 'false'
+    volumes:
+      - ./image.tar:/image.tar:ro
+      - scan-db:/db
+
 volumes:
   data:
+  scan-db:

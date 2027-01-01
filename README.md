@@ -25,6 +25,9 @@ drawn only from that gear, grouped by the place you fetch it from.
 - **Wishlist:** gear you want, with a price and a target date. It works out what to put aside each month so the money is
   there before the target month starts. Log what you save; a missed month raises the next ones. **I bought it** moves the
   item to your gear.
+- **Weight and protection:** record what an item weighs and how much water it withstands, with its IP rating and depth.
+  Items with both are marked **Verified**. Type 0 g for things too light to matter, such as filters and straps.
+- **AI agent:** let your own agent pack for you, within a weight limit. See [Use it from an AI agent](#use-it-from-an-ai-agent).
 - **Trips:** four questions (activity, date and region, weather, load) make a packing list. Tick items off as you pack.
 
 ## Run it
@@ -39,7 +42,7 @@ docker compose up -d --build
 Or with Node 24 or newer:
 
 ```sh
-npm install
+npm ci
 cp .env.example .env   # add AI_API_KEY for model-made lists
 npm run build
 npm start
@@ -52,6 +55,60 @@ Open <http://localhost:3000>. On a phone on the same Wi-Fi, use this computer's 
 
 For development, run `npm run dev:server` and `npm run dev:web` in two terminals, then open the address Vite prints.
 `npm test` and `npm run typecheck` check the code.
+
+## Use it from an AI agent
+
+While gearcheck runs, it is also an MCP server at `http://localhost:3000/mcp`. To add it to Claude Code:
+
+```sh
+claude mcp add --transport http --scope user gearcheck http://localhost:3000/mcp
+```
+
+Then ask, for example: "I want to bring my camera gear to Thailand in October for 3 days, mainly for video. 10 kg carry-on
+only, and the gear has its own 0.5 kg container."
+
+| Tool             | What it does                                                                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| `list_gear`      | Lists what you own, with weight and protection                                                      |
+| `check_kit`      | Adds up a kit against the limit, and finds gaps and what rain or water could harm                   |
+| `save_trip`      | Saves a new trip with its packing list                                                              |
+| `set_gear_specs` | Fills in weight and protection. It never replaces a weight from your own scale with a looked-up one |
+
+The agent works out the weather. Everything you carry on counts toward the limit: the empty bag, the gear container, gear,
+clothes and electronics. Clothes and toiletries are estimated at 1 kg plus 0.4 kg a day when hot, 0.6 kg when mild and 0.9 kg
+when cold, for at most five days. Tell the agent if you know better.
+
+The agent sees names, notes, condition, cables, weight and protection. It does not see prices, dates, serial numbers or
+places, and it cannot delete, move or retire gear or change a trip that exists. gearcheck does not update a list your agent
+made; **Make a new list** on the trip replaces it, after you confirm.
+
+The address answers only to `localhost`, which keeps web pages and ordinary requests from other devices out. It is not a login:
+a program on your network that fakes the address can still get in, as it can with the rest of the app.
+
+Each tool call writes one line to the server log: the tool, whether it worked, how long it took and what the agent sent. With
+Docker, read them with `docker compose logs gearcheck`.
+
+`npm run test:agent` checks that an agent uses the tools as intended. It gives Claude Sonnet 5.6 real requests against a
+throwaway server with made-up gear, three times each, and prints how often each rule held. It needs the `claude` command,
+signed in, and it uses your Claude plan. Add a number for more or fewer rounds: `npm run test:agent -- 1`.
+
+## Update dependencies
+
+Nothing updates by itself. `package.json` names exact versions, `package-lock.json` fixes every sub-dependency with a
+checksum, and the Docker image is pinned by digest. `.npmrc` stops packages from running code when they are installed, skips
+versions younger than 7 days, and refuses anything that is not from the npm registry.
+
+- Install with `npm ci`. It follows the lockfile and fails if something does not match.
+- To update one package: `npm install NAME@VERSION -w server` (or `-w web`). Look over the `package-lock.json` diff, then
+  run `npm audit signatures`, `npm test` and `npm run build`.
+- Dependabot opens a pull request when an update or a security fix is out. Nothing changes until you merge it. Read the
+  lockfile diff first.
+- `npm audit` lists known problems. Look now and then, because pinned versions do not get fixes by themselves. If a fix is
+  younger than 7 days and cannot wait, add `--min-release-age=0` to that one command.
+- `npm run scan` checks the built Docker image for known problems with Grype, and lists what it finds with the version that
+  fixes it. Run it now and then, also when nothing changed: new problems are found in old versions.
+- To update the Docker image, run `docker buildx imagetools inspect node:24-alpine` and put the new version and digest in
+  both `FROM` lines of the `Dockerfile`.
 
 ## Data
 

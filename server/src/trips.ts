@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Delete,
   Get,
@@ -15,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { Db } from './db.js';
 import { GearService } from './gear.js';
-import { cablesFor, kitGaps, rulesList } from './kit.js';
+import { cablesFor, kitGaps, rulesList, weightCheck } from './kit.js';
 import { gearKey, ModelService } from './model.service.js';
 import {
   ADDED_BY_OWNER,
@@ -84,7 +85,22 @@ export class TripsService {
   }
 
   async create(input: TripInput) {
-    const list = await this.makeList(input);
+    return this.save(input, await this.makeList(input));
+  }
+
+  /** Saves a list someone else chose, such as the owner's AI agent. */
+  createFrom(input: TripInput, list: PackingList) {
+    const owned = this.gear.owned();
+    const ids = [...list.pack, ...list.leave].map((i) => i.id);
+    const wrong = ids.filter((id, i) => ids.indexOf(id) !== i || !owned.some((g) => g.id === id));
+    if (wrong.length)
+      throw new BadRequestException(
+        `Not owned, or named more than once: id ${[...new Set(wrong)].join(', ')}.`,
+      );
+    return this.save(input, { ...list, gearKey: gearKey(owned) });
+  }
+
+  private save(input: TripInput, list: MadeList) {
     const id = this.db.transaction(() => {
       const trip = this.db.run(
         `INSERT INTO trips (name, startDate, plan, source, summary, checks, leftBehind)
@@ -109,7 +125,10 @@ export class TripsService {
 
   /** Brings the list up to date with the gear, and keeps what the owner packed, added or took off. */
   async refresh(id: number) {
-    const list = await this.makeList(this.find(id).plan);
+    const { plan, source } = this.find(id);
+    if (source === 'agent')
+      throw new ConflictException('Your AI agent chose this list. Ask it for a new one.');
+    const list = await this.makeList(plan);
     if (list.source === 'rules' && this.model.info())
       throw new ServiceUnavailableException(
         'The language model did not answer, so this list is not updated. Try again in a while.',
@@ -271,6 +290,7 @@ export class TripsService {
       summary: trip.summary,
       checks: JSON.parse(trip.checks) as string[],
       gaps: kitGaps(onList, all),
+      weight: plan.weight ? weightCheck(onList, all, plan.weight) : null,
       // The kinds come from the list as it is now, so one the model forgot is still shown.
       cables: cablesFor(onList, all).map((c) => ({
         ...c,

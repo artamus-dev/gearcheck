@@ -28,6 +28,12 @@ const item = (name: string, brand: string, category: Gear['category'], price = 1
   placeId: null,
   bodyId: null,
   shutterLife: null,
+  weightGrams: null,
+  weightSource: 'weighed',
+  protection: 'unknown',
+  ipRating: '',
+  ratedDepthM: null,
+  protectionNote: '',
   status: 'use',
   retiredOn: null,
 });

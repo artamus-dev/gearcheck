@@ -516,6 +516,27 @@ legend {
 .stored small {
   color: var(--ink-2);
 }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.0625rem 0.375rem;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.badge[data-verified] {
+  border-color: transparent;
+  background: var(--well);
+  color: var(--ink);
+}
+.item-name:has(+ .badge) {
+  margin-inline-end: 0.5rem;
+}
 .words {
   display: grid;
   min-inline-size: 0;
@@ -1586,6 +1607,12 @@ tr[data-retired] .item-name {
 .trip-facts {
   margin-block: -1.125rem 1.25rem;
   color: var(--ink-2);
+}
+.trip-weight {
+  margin-block: -0.875rem 1.25rem;
+}
+.trip-weight[data-over] strong {
+  color: var(--rush);
 }
 .route {
   position: sticky;

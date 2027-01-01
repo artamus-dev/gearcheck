@@ -36,6 +36,8 @@ It knows which of your own pieces work together (mounts, batteries, cases) and w
 - Conditions in use: new, like-new, fair.
 - Currency is the Philippine peso; some prices have centavos.
 - Brand names arrive with mixed capitals (canon and Canon, sigma and Sigma) and must count as one brand.
+- Weight and water protection per item, each of which may be unknown. An item with both is verified.
+- The owner's AI agent can plan a trip over MCP, within a weight limit. The agent chooses; gearcheck gives facts, adds up and warns.
 - Trip wizard asks about the place and activity (zoo, swimming and so on). Weather awareness means general assumptions, not a live forecast.
 - The interface must be able to hide money amounts.
 - The model may suggest only gear in the inventory.

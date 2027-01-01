@@ -1,4 +1,4 @@
-import type { Gear, PackingList, TripInput } from './schemas.js';
+import type { Gear, PackingList, TripInput, WeightPlan } from './schemas.js';
 
 /**
  * What can be read off an item's name: which mount it has, which device it belongs to.
@@ -79,6 +79,7 @@ function fits(lens: Gear, body: Gear, available: Gear[]): 'native' | 'adapted' |
 
 const isBattery = (g: Gear) => has(g, /batter/) && !has(g, /dummy/);
 const isCard = (g: Gear) => g.category === 'storage' && has(g, /\bsd|card|cf/);
+const RAIN_COVER = /rain ?(cover|coat)|dry ?bag/;
 const isMicroCard = (g: Gear) => isCard(g) && has(g, /micro/);
 
 type Need = { test: (f: NonNullable<ReturnType<typeof focal>>) => boolean; why: string };
@@ -205,7 +206,7 @@ export function rulesList(gear: Gear[], trip: TripInput): PackingList {
     if (trip.weather.rain === 'dry' && !light && !doing('night'))
       pick(/\bvnd\b/, 'Holds shutter speed in bright sun');
   }
-  if (trip.weather.rain !== 'dry') pick(/rain ?(cover|coat)|dry ?bag/, 'Keeps the kit dry');
+  if (trip.weather.rain !== 'dry') pick(RAIN_COVER, 'Keeps the kit dry');
   if (light) pick(/mini.*\bbag\b/, 'Small bag for a small kit');
   if (!packed((g) => has(g, /\bbag\b/)))
     pick(/\bbag\b|backpack/, 'Carries the kit', /divider|clip/);
@@ -291,4 +292,75 @@ export function kitGaps(listed: Gear[], all: Gear[]): string[] {
     );
   }
   return gaps;
+}
+
+/** Where water can get in. Protection that nobody filled in is never taken as safe. */
+export function waterWarnings(
+  listed: Gear[],
+  all: Gear[],
+  { activities, weather }: Pick<TripInput, 'activities' | 'weather'>,
+): string[] {
+  const warnings: string[] = [];
+  const names = (gear: Gear[]) => gear.map((g) => g.name).join(', ');
+  const packed = comingAlong(listed, all);
+  const weak = (g: Gear) => g.protection === 'none' || g.protection === 'unknown';
+  if (weather.rain !== 'dry') {
+    const none = packed.filter((g) => g.protection === 'none');
+    const unknown = packed.filter((g) => g.protection === 'unknown');
+    if (none.length) warnings.push(`Not protected from rain: ${names(none)}.`);
+    if (unknown.length)
+      warnings.push(`Protection not known, so treat as not protected: ${names(unknown)}.`);
+    for (const body of packed.filter((g) => isBody(g) && !weak(g))) {
+      const lenses = packed.filter((g) => g.category === 'lens' && weak(g) && fits(g, body, all));
+      if (lenses.length)
+        warnings.push(`The ${body.name} is not protected with these lenses on: ${names(lenses)}.`);
+    }
+    if (packed.some(weak) && !packed.some((g) => has(g, RAIN_COVER))) {
+      const cover = all.find((g) => has(g, RAIN_COVER));
+      warnings.push(
+        cover
+          ? `Your ${cover.name} is not on this list.`
+          : 'You have no rain cover or dry bag listed.',
+      );
+    }
+  }
+  if (activities.includes('swimming')) {
+    const cameras = packed.filter((g) => isCamera(g) && g.protection === 'waterproof');
+    if (!cameras.length) warnings.push('No camera on this list is waterproof by itself.');
+    const noDepth = cameras.filter((g) => g.ratedDepthM === null);
+    if (noDepth.length) warnings.push(`No rated depth is recorded for: ${names(noDepth)}.`);
+  }
+  return warnings;
+}
+
+/** An estimate without the outfit being worn. It stops growing after five days, when there is laundry to do. */
+export const clothesGrams = ({ temperature }: TripInput['weather'], days: number) =>
+  1000 + { hot: 400, mild: 600, cold: 900 }[temperature] * Math.min(days, 5);
+
+/** What the gear weighs, with what is stored with a listed camera. `unknown` names items without a weight. */
+export function gearWeight(listed: Gear[], all: Gear[]) {
+  const packed = comingAlong(listed, all);
+  return {
+    gearGrams: packed.reduce((sum, g) => sum + (g.weightGrams ?? 0), 0),
+    unknown: packed.filter((g) => g.weightGrams === null).map((g) => g.name),
+    heaviestFirst: packed
+      .filter((g) => g.weightGrams)
+      .sort((a, b) => b.weightGrams! - a.weightGrams!)
+      .map(({ id, name, weightGrams }) => ({ id, name, weightGrams })),
+  };
+}
+
+/** `fits` is null while a missing weight could still push the total over the limit. */
+export function weightCheck(listed: Gear[], all: Gear[], plan: WeightPlan) {
+  const { gearGrams, unknown } = gearWeight(listed, all);
+  const { limitGrams, bagGrams, containerGrams, clothesGrams, otherGrams } = plan;
+  const totalGrams = gearGrams + (bagGrams ?? 0) + containerGrams + clothesGrams + otherGrams;
+  const missing = bagGrams === null ? ['Empty carry-on bag', ...unknown] : unknown;
+  return {
+    limitGrams,
+    totalGrams,
+    gearGrams,
+    unknown: missing,
+    fits: totalGrams > limitGrams ? false : missing.length ? null : true,
+  };
 }

@@ -1,0 +1,32 @@
+# Dependabot only opens pull requests. Nothing is updated until someone merges one.
+# The 7 days match min-release-age in .npmrc. Security fixes do not wait for the cooldown.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # A new Node major is a decision, not an update.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+
+  # Grype, for npm run scan.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7

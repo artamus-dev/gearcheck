@@ -25,11 +25,21 @@ import {
   PlaceInput,
   ReadingInput,
   SeenInput,
+  SpecsInput,
   StatusInput,
   type Gear,
   type Place,
 } from './schemas.js';
 import { readingProblem, type Reading } from './shutter.js';
+
+const SPECS = [
+  'weightGrams',
+  'weightSource',
+  'protection',
+  'ipRating',
+  'ratedDepthM',
+  'protectionNote',
+] as const;
 
 const COLUMNS = [
   'name',
@@ -44,6 +54,7 @@ const COLUMNS = [
   'placeId',
   'bodyId',
   'shutterLife',
+  ...SPECS,
 ] as const;
 
 /** An item stored with a camera reports the camera's place. */
@@ -54,6 +65,10 @@ const SELECT = `SELECT g.id, ${COLUMNS.filter((c) => c !== 'placeId')
 
 const sameItem = (g: GearInput) =>
   JSON.stringify([g.name.toLowerCase(), g.brand.toLowerCase(), g.purchaseDate, g.priceCentavos]);
+
+/** Only what is waterproof has a depth. */
+const withDepth = <T extends GearInput>(g: T): T =>
+  g.protection === 'waterproof' ? g : { ...g, ratedDepthM: null };
 
 @Injectable()
 export class GearService {
@@ -121,6 +136,31 @@ export class GearService {
         );
       }
     });
+  }
+
+  /** For agents: fills in weight and protection, and leaves everything else alone. All items or none. */
+  setSpecs({ items }: SpecsInput): Gear[] {
+    return this.db.transaction(() =>
+      items.map(({ id, ...changes }) => {
+        const item = this.find(id);
+        if (changes.weightGrams !== undefined) changes.weightSource ??= 'looked-up';
+        if (
+          item.weightGrams !== null &&
+          item.weightSource === 'weighed' &&
+          changes.weightSource === 'looked-up'
+        )
+          throw new ConflictException(
+            `The owner set the weight of ${item.name} (id ${id}). A looked-up weight cannot replace it.`,
+          );
+        const row = withDepth({ ...item, ...changes });
+        this.db.run(
+          `UPDATE gear SET ${SPECS.map((c) => `${c} = ?`).join(', ')} WHERE id = ?`,
+          ...SPECS.map((c) => row[c]),
+          id,
+        );
+        return this.find(id);
+      }),
+    );
   }
 
   /** What is stored with a camera that goes away stays behind in the camera's place. */
@@ -293,7 +333,7 @@ export class GearService {
   private tidy(input: GearInput, exceptId = 0): GearInput {
     const cables = [...CABLES, ...this.used('cable', exceptId)];
     return {
-      ...input,
+      ...withDepth(input),
       brand: brandName(input.brand, this.used('brand', exceptId)),
       category: categoryKey(input.category, this.used('category', exceptId)),
       cable: cables.find((c) => c.toLowerCase() === input.cable.toLowerCase()) ?? input.cable,

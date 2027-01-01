@@ -26,7 +26,7 @@ import {
   needsPlace,
   type Status,
 } from '../../server/src/lists.ts';
-import { centavos, CONDITION, count, shortDate, sum, today } from './format.ts';
+import { centavos, CONDITION, count, PROTECTION, shortDate, sum, today } from './format.ts';
 import {
   AmountField,
   ConfirmButton,
@@ -41,6 +41,7 @@ import {
   readStorage,
   Shares,
   Sheet,
+  SpecsBadge,
   StorageOptions,
   Stored,
   useShared,
@@ -252,6 +253,7 @@ export function GearPage() {
                   <button type="button" className="item-name" onClick={() => open(String(g.id))}>
                     {g.name}
                   </button>
+                  {isOwned(g) && <SpecsBadge item={g} />}
                   <span className="narrow">
                     <Stored item={g} gear={all} places={places.data} known={known.get(g.id)} />
                   </span>
@@ -540,6 +542,7 @@ function GearSheet(props: {
   }, [unsaved]);
   const [brand, setBrand] = useState(item?.brand ?? 'Other');
   const [cable, setCable] = useState(item?.cable ?? '');
+  const [protection, setProtection] = useState(item?.protection ?? 'unknown');
   const [typedCategory, setCategory] = useState(item?.category ?? 'accessory');
   const category = categoryKey(typedCategory, []);
   const [storage, setStorage] = useState(
@@ -566,6 +569,12 @@ function GearSheet(props: {
           form.shutterLife === undefined
             ? (item?.shutterLife ?? null)
             : Number(form.shutterLife) || null,
+        weightGrams: form.weightGrams ? Number(form.weightGrams) : null,
+        weightSource: form.weightSource as GearInput['weightSource'],
+        protection,
+        ipRating: form.ipRating,
+        ratedDepthM: Number(form.ratedDepthM) || null,
+        protectionNote: form.protectionNote,
       },
       {
         onSuccess: () => {
@@ -680,6 +689,79 @@ function GearSheet(props: {
             charger, set the cable on the charger instead.
           </small>
         </div>
+        <label>
+          <span>Weight (g)</span>
+          <input
+            name="weightGrams"
+            type="number"
+            inputMode="numeric"
+            min="0"
+            max="100000"
+            step="1"
+            defaultValue={item?.weightGrams ?? ''}
+          />
+          <small>
+            With battery and card. Type 0 if it is too light to matter, such as a filter or strap.
+            Leave empty if you do not know.
+          </small>
+        </label>
+        <label>
+          <span>Weight comes from</span>
+          <select name="weightSource" defaultValue={item?.weightSource ?? 'weighed'}>
+            <option value="weighed">My own scale</option>
+            <option value="looked-up">Looked up</option>
+          </select>
+        </label>
+        <label>
+          <span>Water protection</span>
+          <select
+            value={protection}
+            onChange={(e) => setProtection(e.target.value as GearInput['protection'])}
+          >
+            {Object.entries(PROTECTION).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <small>
+            Resistant is for rain and splashes, and for what makers call weather sealed.
+          </small>
+        </label>
+        <label>
+          <span>IP rating</span>
+          <input
+            name="ipRating"
+            defaultValue={item?.ipRating}
+            maxLength={20}
+            placeholder="IP68"
+            autoComplete="off"
+          />
+        </label>
+        {protection === 'waterproof' && (
+          <label>
+            <span>Rated depth (m)</span>
+            <input
+              name="ratedDepthM"
+              type="number"
+              inputMode="decimal"
+              min="0.1"
+              max="1000"
+              step="0.1"
+              defaultValue={item?.ratedDepthM ?? ''}
+            />
+            <small>By itself, without a dive case.</small>
+          </label>
+        )}
+        <label className="full">
+          <span>Protection conditions</span>
+          <input
+            name="protectionNote"
+            defaultValue={item?.protectionNote}
+            maxLength={300}
+            placeholder="Lens Guard must be on. 60 m in Dive Case."
+          />
+        </label>
         {category === 'camera' && (
           <label className="full">
             <span>Shutter rating (shots)</span>
