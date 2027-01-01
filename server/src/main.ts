@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Db } from './db.js';
 import { GearController, GearService, PlacesController } from './gear.js';
+import { mcpRoute } from './mcp.js';
 import { ModelService } from './model.service.js';
 import { ROOT } from './root.js';
 import { TripsController, TripsService } from './trips.js';
@@ -25,6 +26,7 @@ app.setGlobalPrefix('api');
 app.useBodyParser('json', { limit: '3mb' });
 app.useGlobalPipes(new StandardSchemaValidationPipe());
 app.enableShutdownHooks();
+app.use('/mcp', mcpRoute(app.get(GearService), app.get(TripsService)));
 
 const web = resolve(ROOT, 'web/dist');
 if (existsSync(web)) {

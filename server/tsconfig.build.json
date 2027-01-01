@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.json", "compilerOptions": { "rootDir": "./src" }, "exclude": ["dist", "**/*.spec.ts"] }
+{ "extends": "./tsconfig.json", "compilerOptions": { "rootDir": "./src" }, "exclude": ["dist", "evals", "**/*.spec.ts"] }

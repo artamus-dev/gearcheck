@@ -390,6 +390,7 @@ The signature of the system. A code is exactly three capital letters or digits.
 
 - **Chip:** the place's color as fill, sign ink, 4px corners, with a minimum width of three characters so all chips match. The place name sits beside it. Trip rows show a run of chips alone, in route order, with hidden names.
 - **Missing place:** a dashed red outline around a question mark, with the words "No place yet".
+- **Badge:** Verified or Unverified beside an item's name, 0.8125rem at weight 600 with 4px corners. Verified is ink on well with a check. Unverified is secondary ink in an `edge` outline. Neither uses green or red, because those mean packed and missing.
 - **Plate:** the chip at sign size, on Places, bag tags and packing stops. 8px corners, code at 2.25rem (1.875rem on phones). A missing place gets a dashed 2px red outline at the same width.
 
 ### Bag Tag

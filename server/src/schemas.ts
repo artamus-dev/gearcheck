@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PLACE_COLORS, STATUSES, type Status } from './lists.js';
+import { PLACE_COLORS, PROTECTIONS, STATUSES, WEIGHT_SOURCES, type Status } from './lists.js';
 import type { Saving } from './saving.js';
 
 export const CONDITIONS = ['new', 'like-new', 'good', 'fair', 'poor'] as const;
@@ -20,6 +20,19 @@ const id = z.number().int().positive();
 const isoDate = z.iso.date();
 const MAX_CENTAVOS = 100_000_000_00;
 
+const grams = z.number().int().min(0).max(100_000);
+const specs = {
+  /** Everything the item puts in the bag. Null is unknown, 0 is negligible. */
+  weightGrams: grams.nullable(),
+  weightSource: z.enum(WEIGHT_SOURCES),
+  protection: z.enum(PROTECTIONS),
+  /** As the maker prints it. */
+  ipRating: z.string().trim().max(20),
+  /** Without a dive case. Only for waterproof items. */
+  ratedDepthM: z.number().positive().max(1000).nullable(),
+  protectionNote: z.string().trim().max(300),
+};
+
 export const GearInput = z.object({
   name: z.string().trim().min(1, 'Give the item a name').max(200),
   brand: z.string().trim().max(80).default('Other'),
@@ -36,9 +49,21 @@ export const GearInput = z.object({
   bodyId: id.nullable().default(null),
   /** Shots the maker rates a camera's shutter for, as entered by the owner. */
   shutterLife: z.number().int().min(1).max(10_000_000).nullable().default(null),
+  weightGrams: specs.weightGrams.default(null),
+  weightSource: specs.weightSource.default('weighed'),
+  protection: specs.protection.default('unknown'),
+  ipRating: specs.ipRating.default(''),
+  ratedDepthM: specs.ratedDepthM.default(null),
+  protectionNote: specs.protectionNote.default(''),
 });
 export type GearInput = z.infer<typeof GearInput>;
 export type Gear = GearInput & { id: number; status: Status; retiredOn: string | null };
+
+/** Fields left out stay as they are. */
+export const SpecsInput = z.object({
+  items: z.array(z.object(specs).partial().extend({ id })).min(1).max(200),
+});
+export type SpecsInput = z.infer<typeof SpecsInput>;
 
 export const MoveInput = z.object({
   gearIds: z.array(id).min(1).max(1000),
@@ -96,6 +121,17 @@ export const SavingInput = z.object({
 });
 export type SavingInput = z.infer<typeof SavingInput>;
 
+/** What else counts toward a weight limit. */
+export const WeightPlan = z.object({
+  limitGrams: grams.min(1),
+  /** Null when the owner does not know it. */
+  bagGrams: grams.nullable(),
+  containerGrams: grams,
+  clothesGrams: grams,
+  otherGrams: grams,
+});
+export type WeightPlan = z.infer<typeof WeightPlan>;
+
 export const TripInput = z.object({
   name: z.string().trim().min(1, 'Give the trip a name').max(120),
   startDate: isoDate,
@@ -108,6 +144,7 @@ export const TripInput = z.object({
   shooting: z.enum(['photo', 'video', 'both']),
   load: z.enum(['light', 'balanced', 'full']),
   notes: z.string().trim().max(500).default(''),
+  weight: WeightPlan.optional(),
 });
 export type TripInput = z.infer<typeof TripInput>;
 
@@ -135,7 +172,7 @@ export const ModelList = z.object({
 });
 
 export interface PackingList {
-  source: 'model' | 'rules';
+  source: 'model' | 'rules' | 'agent';
   summary: string;
   pack: { id: number; reason: string }[];
   leave: { id: number; reason: string }[];

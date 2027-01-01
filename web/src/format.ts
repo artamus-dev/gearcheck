@@ -1,5 +1,12 @@
 import type { Gear, Trip, TripInput } from './api.ts';
 
+export const PROTECTION: Record<Gear['protection'], string> = {
+  unknown: 'Not known',
+  none: 'None',
+  resistant: 'Resistant',
+  waterproof: 'Waterproof',
+};
+
 export const CONDITION: Record<Gear['condition'], string> = {
   new: 'New',
   'like-new': 'Like new',
@@ -31,6 +38,11 @@ export function pesos(centavos: number) {
 
 /** Reads an amount typed in pesos. */
 export const centavos = (typed: string) => Math.round(Number(typed) * 100);
+
+export const weight = (grams: number) =>
+  grams < 1000
+    ? `${grams} g`
+    : `${(grams / 1000).toLocaleString('en-PH', { maximumFractionDigits: 2 })} kg`;
 
 export const number = (n: number) => n.toLocaleString('en-PH');
 

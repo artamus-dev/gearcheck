@@ -12,6 +12,7 @@ import type {
   Wish,
   WishInput,
 } from '../../server/src/schemas.ts';
+import type { weightCheck } from '../../server/src/kit.ts';
 import type { Movement } from '../../server/src/movements.ts';
 import type { Saving } from '../../server/src/saving.ts';
 import type { Reading } from '../../server/src/shutter.ts';
@@ -30,6 +31,8 @@ export interface Trip {
   summary: string;
   checks: string[];
   gaps: string[];
+  /** Null when the trip has no weight limit. */
+  weight: ReturnType<typeof weightCheck> | null;
   /** Charging cables for what is on the list. `advice` is the model's, and can be empty. */
   cables: { cable: string; gearIds: number[]; advice: string }[];
   leftBehind: { gearId: number; reason: string }[];

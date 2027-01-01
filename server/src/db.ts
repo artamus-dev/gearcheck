@@ -93,6 +93,12 @@ const LATER_COLUMNS = [
   ['gear', 'status', "TEXT NOT NULL DEFAULT 'use'"],
   ['gear', 'retiredOn', 'TEXT'],
   ['trips', 'cables', "TEXT NOT NULL DEFAULT '[]'"],
+  ['gear', 'weightGrams', 'INTEGER'],
+  ['gear', 'weightSource', "TEXT NOT NULL DEFAULT 'weighed'"],
+  ['gear', 'protection', "TEXT NOT NULL DEFAULT 'unknown'"],
+  ['gear', 'ipRating', "TEXT NOT NULL DEFAULT ''"],
+  ['gear', 'ratedDepthM', 'REAL'],
+  ['gear', 'protectionNote', "TEXT NOT NULL DEFAULT ''"],
 ];
 
 @Injectable()

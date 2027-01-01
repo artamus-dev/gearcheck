@@ -20,7 +20,7 @@ import {
   type Place,
   type Trip,
 } from './api.ts';
-import { count, isOver, longDate, today, weatherText } from './format.ts';
+import { count, isOver, longDate, today, weatherText, weight } from './format.ts';
 import { groupByPlace, type Stop } from './places.ts';
 import { ConfirmButton, Loading, PageHead, Plate, Problem, Stored, useShared } from './ui.tsx';
 
@@ -64,6 +64,7 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
   const refresh = useRefreshTrip();
   const keep = useKeepTrip();
   const outdated = trip.stale && !isOver(trip);
+  const byAgent = trip.source === 'agent';
 
   const update = () => {
     const before = new Map(
@@ -94,7 +95,7 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
   // Once per visit, and only before packing starts: a list must not change under someone's hands.
   const asked = useRef(false);
   useEffect(() => {
-    if (!outdated || packed > 0 || asked.current) return;
+    if (!outdated || byAgent || packed > 0 || asked.current) return;
     asked.current = true;
     update();
   });
@@ -140,6 +141,7 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
         {longDate(trip.startDate)}, {count(trip.plan.days, 'day')}. {weatherText(trip.plan.weather)}
         .
       </p>
+      {trip.weight && <TripWeight {...trip.weight} />}
       <Problem
         error={
           pack.error ??
@@ -159,12 +161,15 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
           ) : (
             <>
               <p>
-                Your gear changed after this list was made. An update keeps what you packed, added
-                or took off.
+                {byAgent
+                  ? 'Your gear changed after your AI agent made this list. Ask the agent for a new one, or keep this one.'
+                  : 'Your gear changed after this list was made. An update keeps what you packed, added or took off.'}
               </p>
-              <button type="button" className="button" onClick={update}>
-                Update list
-              </button>
+              {!byAgent && (
+                <button type="button" className="button" onClick={update}>
+                  Update list
+                </button>
+              )}
               <button
                 type="button"
                 className="button"
@@ -357,7 +362,9 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
             <p className="quiet small">
               {trip.source === 'model'
                 ? 'Chosen by a language model from your inventory. Look it over before you go.'
-                : 'The language model was not available, so the built-in rules made this list.'}
+                : byAgent
+                  ? 'Chosen by your AI agent from your inventory. Look it over before you go.'
+                  : 'The language model was not available, so the built-in rules made this list.'}
             </p>
             <div className="actions">
               <ConfirmButton
@@ -379,6 +386,23 @@ function Packing({ trip, gear, places }: { trip: Trip; gear: Gear[]; places: Pla
         </aside>
       </div>
     </>
+  );
+}
+
+/** Everything carried on against the limit. It follows the list as items come and go. */
+function TripWeight(props: NonNullable<Trip['weight']>) {
+  const { limitGrams, totalGrams, gearGrams, unknown } = props;
+  const over = totalGrams - limitGrams;
+  return (
+    <p className="trip-weight" role="status" data-over={over > 0 || undefined}>
+      <strong>
+        {unknown.length > 0 && 'At least '}
+        {weight(totalGrams)} of {weight(limitGrams)}
+        {over > 0 && `, ${weight(over)} over the limit`}
+      </strong>
+      , gear {weight(gearGrams)}.
+      {unknown.length > 0 && <span className="quiet"> No weight for: {unknown.join(', ')}.</span>}
+    </p>
   );
 }
 

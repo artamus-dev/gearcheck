@@ -1,4 +1,5 @@
 import {
+  CheckIcon,
   EyeIcon,
   EyeSlashIcon,
   MoonIcon,
@@ -18,7 +19,7 @@ import {
 } from 'react';
 import { Link } from 'react-router';
 import { attachProblem } from '../../server/src/kit.ts';
-import { isOwned, needsPlace } from '../../server/src/lists.ts';
+import { isOwned, missingSpecs, needsPlace } from '../../server/src/lists.ts';
 import { isOut, type Movement } from '../../server/src/movements.ts';
 import { useImport, type Gear, type Place } from './api.ts';
 import { count, pesos, shortDate, sum } from './format.ts';
@@ -57,6 +58,23 @@ export function Money({ centavos }: { centavos: number | null }) {
       </span>
     );
   return <span>{pesos(centavos)}</span>;
+}
+
+/** Verified means that both weight and protection are filled in. */
+export function SpecsBadge({ item }: { item: Gear }) {
+  const missing = missingSpecs(item).join(' or ');
+  if (!missing)
+    return (
+      <span className="badge" data-verified>
+        <CheckIcon aria-hidden weight="bold" />
+        Verified
+      </span>
+    );
+  return (
+    <span className="badge" title={`No ${missing} yet`}>
+      Unverified<span className="sr">, no {missing} yet</span>
+    </span>
+  );
 }
 
 /** The three-letter code for a place, or a dashed mark when the place is unknown. */

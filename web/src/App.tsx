@@ -107,6 +107,10 @@ export function App() {
             }
           />
         </Routes>
+        <footer className="source quiet small">
+          gearcheck is free software under AGPL-3.0.{' '}
+          <a href="https://github.com/artamus-dev/gearcheck">Source code</a>
+        </footer>
       </main>
     </SharedContext>
   );

@@ -25,6 +25,20 @@ export const inUse = (g: { status: Status }) => g.status === 'use';
 export const needsPlace = (g: { status: Status; placeId: number | null }) =>
   inUse(g) && g.placeId === null;
 
+/** How much water an item withstands by itself. What makers call "weather sealed" is resistant. */
+export const PROTECTIONS = ['unknown', 'none', 'resistant', 'waterproof'] as const;
+export const WEIGHT_SOURCES = ['looked-up', 'weighed'] as const;
+
+interface Specs {
+  weightGrams: number | null;
+  protection: (typeof PROTECTIONS)[number];
+}
+/** What is still to be filled in. An item with nothing missing is verified. Negligible (0 g) counts as known. */
+export const missingSpecs = (g: Specs) => [
+  ...(g.weightGrams === null ? ['weight'] : []),
+  ...(g.protection === 'unknown' ? ['protection'] : []),
+];
+
 /** Built-in categories. The packing rules depend on these keys. */
 export const CATEGORIES = new Map([
   ['camera', 'Cameras'],
